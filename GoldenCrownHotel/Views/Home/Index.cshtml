@@ -1,0 +1,205 @@
+﻿@model List<RoomType>
+@{
+    Layout = "_LandingLayout";
+    ViewData["Title"] = "Welcome";
+    var hotel = ViewData["Hotel"] as HotelSettings ?? HotelSettings.Default;
+    var stats = ViewBag.Stats;
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div>
+                <span class="eyebrow">A landmark of quiet luxury</span>
+                <h1>Your stay, <em>beautifully</em> considered.</h1>
+                <p>
+                    @hotel.Tagline. From the first welcome to the final morning coffee,
+                    every detail at @hotel.Name is designed around you.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-gold" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Reservations/Create">
+                        Book your stay
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                    <a class="btn-outline-light-soft" href="/#rooms">Explore rooms &amp; suites</a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>@(stats?.Rooms ?? 22)+</strong>
+                        <span>Rooms &amp; suites</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>@DateTime.Now.Year - 1998</strong>
+                        <span>Years of hospitality</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>24/7</strong>
+                        <span>Concierge service</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="booking-card">
+                <span class="tag">Plan your stay</span>
+                <h3>Reserve with confidence</h3>
+                <p>Tell us when you’re arriving. Our front desk will confirm your room and preferences within the hour.</p>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label">Check-in</label>
+                        <input type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Check-out</label>
+                        <input type="date" class="form-control" value="@DateTime.Today.AddDays(2).ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label mt-2">Adults</label>
+                        <select class="form-select">
+                            <option>1 adult</option>
+                            <option selected>2 adults</option>
+                            <option>3 adults</option>
+                            <option>4 adults</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label mt-2">Room</label>
+                        <select class="form-select">
+                            <option>Best available</option>
+                            @foreach (var type in Model)
+                            {
+                                <option>@type.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <a class="btn btn-gold" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Reservations/Create">
+                    Check availability
+                </a>
+
+                <div class="perks">
+                    <div class="perk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 12.5 4 4L19 7"/></svg>
+                        Best rate guaranteed when you book direct
+                    </div>
+                    <div class="perk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 12.5 4 4L19 7"/></svg>
+                        Free cancellation up to 48 hours before arrival
+                    </div>
+                    <div class="perk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 12.5 4 4L19 7"/></svg>
+                        Complimentary breakfast for suite guests
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="rooms">
+    <div class="container">
+        <div class="d-flex align-items-end justify-content-between gap-3 flex-wrap mb-4">
+            <div class="section-head mb-0">
+                <span class="eyebrow">Rooms &amp; suites</span>
+                <h2>Spaces made for slowing down</h2>
+                <p>Each room is finished with natural textures, warm lighting and a bed you’ll want to linger in.</p>
+            </div>
+            <a class="btn btn-outline-soft" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Reservations/Create">
+                View availability
+            </a>
+        </div>
+
+        <div class="room-showcase">
+            @foreach (var room in Model)
+            {
+                <article class="showcase-card">
+                    <div class="showcase-img" style="background-image:linear-gradient(140deg,#243654,#101a2b), url('@room.ImageUrl');">
+                        <span class="showcase-price">@room.BasePrice.ToMoney(0) <span>/ night</span></span>
+                    </div>
+                    <div class="showcase-body">
+                        <h3>@room.Name</h3>
+                        <div class="showcase-meta">
+                            <span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 18.5v-11M20 18.5v-6a3 3 0 0 0-3-3H9.8a2 2 0 0 0-2 2v7"/><path d="M4 15.5h16"/></svg>
+                                @room.BedType
+                            </span>
+                            <span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9V5h16v4M4 9h16v10H4z"/><path d="M8 9v10"/></svg>
+                                @room.SizeSqm m² · @room.Capacity guests
+                            </span>
+                        </div>
+                        <p>@room.Description</p>
+                        <div class="amenity-tags">
+                            @foreach (var amenity in room.AmenityList.Take(3))
+                            {
+                                <span>@amenity</span>
+                            }
+                        </div>
+                        <a class="btn btn-outline-soft btn-sm" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Reservations/Create">
+                            Reserve this room
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section tinted" id="amenities">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">The Golden Crown experience</span>
+            <h2>Everything you need, nothing you don’t</h2>
+            <p>Thoughtful amenities and a team that remembers how you take your coffee.</p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="fi">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 17h16v2.5H4zM6 17v-4.5A2.5 2.5 0 0 1 8.5 10h7a2.5 2.5 0 0 1 2.5 2.5V17"/><path d="M9 10V7.5A1.5 1.5 0 0 1 10.5 6h3A1.5 1.5 0 0 1 15 7.5V10"/></svg>
+                </div>
+                <h3>Cloud-soft bedding</h3>
+                <p>Egyptian cotton linens, a pillow menu and blackout curtains for a proper night’s rest.</p>
+            </div>
+            <div class="feature-card">
+                <div class="fi">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h12v17l-6-3.5-6 3.5v-17Z"/><path d="M9 8h6M9 11.5h4"/></svg>
+                </div>
+                <h3>Breakfast, included</h3>
+                <p>A seasonal buffet of local fruit, pastries, eggs to order and fresh juice each morning.</p>
+            </div>
+            <div class="feature-card">
+                <div class="fi">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3.5 12a8.5 8.5 0 0 1 17 0M3.5 12v4.5a2.5 2.5 0 0 0 2.5 2.5h1V12H3.5ZM20.5 12v4.5a2.5 2.5 0 0 1-2.5 2.5h-1V12h3.5Z"/></svg>
+                </div>
+                <h3>Always-on concierge</h3>
+                <p>Airport transfers, restaurant tables, late check-outs — one call and it’s handled.</p>
+            </div>
+            <div class="feature-card">
+                <div class="fi">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3.5 9.5h17M12 4v16M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5Z"/></svg>
+                </div>
+                <h3>Central, yet calm</h3>
+                <p>Steps from the business district and old town, with a quiet courtyard to return to.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <span class="eyebrow" style="color:var(--gold-2);">Ready when you are</span>
+                <h2>Your room is waiting.</h2>
+                <p>Reserve directly with our front desk for the best available rate and a personal welcome.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-gold" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Reservations/Create">Book a room</a>
+                <a class="btn btn-outline-soft" href="tel:@hotel.Phone">Call @hotel.Phone</a>
+            </div>
+        </div>
+    </div>
+</section>

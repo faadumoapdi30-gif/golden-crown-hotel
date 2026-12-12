@@ -1,0 +1,329 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "there";
+    var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? fullName;
+    var maxRevenue = Model.RevenueTrend.Count == 0 ? 0m : Model.RevenueTrend.Max(p => p.Value);
+    var trendUp = Model.RevenueChangePercent >= 0;
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+}
+
+<section class="welcome">
+    <div>
+        <span class="eyebrow">@greeting, @firstName</span>
+        <h1>Here is today at @Model.Hotel.Name.</h1>
+        <p>
+            @Model.InHouseGuests guests in house · @Model.ArrivalsToday arrivals expected ·
+            @Model.DeparturesToday departures due. Everything you need to run the day is below.
+        </p>
+        <span class="welcome-date">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+            @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+        </span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-gold" asp-controller="Reservations" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            New reservation
+        </a>
+        <a class="btn btn-outline-soft" asp-controller="CheckIn" asp-action="Index" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#eef2f9;">
+            Check-in desk
+        </a>
+    </div>
+</section>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Occupancy rate</div>
+                <div class="stat-value">@Model.OccupancyRate%</div>
+            </div>
+            <span class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">@Model.OccupiedRooms of @Model.TotalRooms rooms occupied</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Revenue this month</div>
+                <div class="stat-value">@Model.RevenueThisMonth.ToMoney(0)</div>
+            </div>
+            <span class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">
+            <span class="trend @(trendUp ? "up" : "down")">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12"><path d="@(trendUp ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6")"/></svg>
+                @Math.Abs(Model.RevenueChangePercent)%
+            </span>
+            vs last month
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Guests in house</div>
+                <div class="stat-value">@Model.InHouseGuests</div>
+            </div>
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6.2"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">@Model.AvailableRooms rooms still available</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Outstanding balance</div>
+                <div class="stat-value">@Model.OutstandingBalance.ToMoney(0)</div>
+            </div>
+            <span class="stat-icon red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.2A2.5 2.5 0 0 1 12 8h1a2.5 2.5 0 0 1 0 5h-2a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 0 2.5-1.2"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Across active reservations</div>
+    </div>
+</div>
+
+<div class="grid-dash mb-3">
+    <div class="card-surface">
+        <div class="card-head">
+            <div>
+                <h2>Revenue trend</h2>
+                <p>Collected payments over the last six months</p>
+            </div>
+            <a class="btn btn-outline-soft btn-sm" asp-controller="Reports" asp-action="Index">Open reports</a>
+        </div>
+        <div class="card-body-soft">
+            @if (maxRevenue <= 0)
+            {
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <div class="icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V4M4 20h16"/><rect x="8" y="12" width="3" height="5" rx=".6"/><rect x="13" y="8" width="3" height="9" rx=".6"/></svg>
+                    </div>
+                    <h3>No payments recorded yet</h3>
+                    <p>Revenue will appear here once payments are collected.</p>
+                </div>
+            }
+            else
+            {
+                <div class="bar-chart">
+                    @foreach (var point in Model.RevenueTrend)
+                    {
+                        var height = maxRevenue <= 0 ? 2 : (double)point.Value / (double)maxRevenue * 100.0;
+                        <div class="bar-col">
+                            <div class="bar" style="height:@height.ToString("0.#")%" data-value="@point.Value.ToMoney(0)"></div>
+                            <span class="bar-label">@point.Label</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-surface">
+        <div class="card-head">
+            <h2>Room status</h2>
+            <a class="btn btn-ghost btn-sm" asp-controller="Rooms" asp-action="Index">Manage</a>
+        </div>
+        <div class="card-body-soft occupancy-card">
+            <div class="donut" style="--value:@Model.OccupancyRate.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                <div class="donut-center">
+                    <strong>@Model.OccupancyRate%</strong>
+                    <span>Occupied</span>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-row"><span class="dot green"></span><span class="label">Available</span><span class="value">@Model.AvailableRooms</span></div>
+                <div class="legend-row"><span class="dot blue"></span><span class="label">Occupied</span><span class="value">@Model.OccupiedRooms</span></div>
+                <div class="legend-row"><span class="dot gold"></span><span class="label">Cleaning</span><span class="value">@Model.CleaningRooms</span></div>
+                <div class="legend-row"><span class="dot grey"></span><span class="label">Maintenance</span><span class="value">@Model.MaintenanceRooms</span></div>
+                <div class="legend-row"><span class="dot red"></span><span class="label">Out of service</span><span class="value">@Model.OutOfServiceRooms</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2 mb-3">
+    <div class="card-surface">
+        <div class="card-head">
+            <div>
+                <h2>Arrivals today</h2>
+                <p>@Model.ArrivalsToday guest(s) expected</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" asp-controller="CheckIn" asp-action="Index">Check-in desk</a>
+        </div>
+        @if (Model.Arrivals.Count == 0)
+        {
+            <div class="empty-state" style="padding:2rem 1rem;">
+                <p class="mb-0">No arrivals waiting. Enjoy the quiet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="list-stack">
+                @foreach (var arrival in Model.Arrivals)
+                {
+                    <div class="list-row">
+                        <span class="avatar">@(arrival.Customer?.Initials ?? "?")</span>
+                        <div class="grow">
+                            <div class="t">@(arrival.Customer?.FullName ?? "Guest")</div>
+                            <div class="s">@arrival.Reference · Room @(arrival.Room?.RoomNumber ?? "—") · @arrival.Nights night(s)</div>
+                        </div>
+                        <div class="end">
+                            <span class="pill @arrival.Status.BadgeClass()">@arrival.Status.Label()</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="card-surface">
+        <div class="card-head">
+            <div>
+                <h2>Departures today</h2>
+                <p>@Model.DeparturesToday guest(s) due out</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" asp-controller="CheckOut" asp-action="Index">Check-out desk</a>
+        </div>
+        @if (Model.Departures.Count == 0)
+        {
+            <div class="empty-state" style="padding:2rem 1rem;">
+                <p class="mb-0">No departures scheduled for today.</p>
+            </div>
+        }
+        else
+        {
+            <div class="list-stack">
+                @foreach (var departure in Model.Departures)
+                {
+                    <div class="list-row">
+                        <span class="avatar">@(departure.Customer?.Initials ?? "?")</span>
+                        <div class="grow">
+                            <div class="t">@(departure.Customer?.FullName ?? "Guest")</div>
+                            <div class="s">@departure.Reference · Room @(departure.Room?.RoomNumber ?? "—") · out @departure.CheckOutDate.ToString("dd MMM")</div>
+                        </div>
+                        <div class="end">
+                            @if (departure.Balance > 0)
+                            {
+                                <span class="amount is-red">@departure.Balance.ToMoney()</span>
+                            }
+                            else
+                            {
+                                <span class="pill pill-green">Settled</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="grid-dash">
+    <div class="card-surface">
+        <div class="card-head">
+            <div>
+                <h2>Recent reservations</h2>
+                <p>Newest bookings across the property</p>
+            </div>
+            <a class="btn btn-outline-soft btn-sm" asp-controller="Reservations" asp-action="Index">View all</a>
+        </div>
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Stay</th>
+                        <th class="num">Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reservation in Model.RecentReservations)
+                    {
+                        <tr>
+                            <td>
+                                <div class="guest-cell">
+                                    <span class="avatar sm">@(reservation.Customer?.Initials ?? "?")</span>
+                                    <div>
+                                        <strong>@(reservation.Customer?.FullName ?? "Guest")</strong>
+                                        <span>@reservation.Reference</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@(reservation.Room?.RoomNumber ?? "—")<span class="sub">@(reservation.Room?.RoomType?.Name ?? "")</span></td>
+                            <td class="nowrap">@reservation.CheckInDate.ToString("dd MMM") – @reservation.CheckOutDate.ToString("dd MMM")</td>
+                            <td class="num">@reservation.TotalAmount.ToMoney()</td>
+                            <td><span class="pill @reservation.Status.BadgeClass()">@reservation.Status.Label()</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-surface">
+        <div class="card-head">
+            <h2>Housekeeping</h2>
+            <a class="btn btn-ghost btn-sm" asp-controller="Housekeeping" asp-action="Index">Board</a>
+        </div>
+        <div class="card-body-soft">
+            @if (Model.OpenTasks.Count == 0)
+            {
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <p class="mb-0">All rooms are clean and ready.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var task in Model.OpenTasks)
+                {
+                    <div class="task-row">
+                        <span class="task-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5.5 15 3l1.6 6.2-4.9 2.1L9 5.5Z"/><path d="M12 11.5V21M8 21h8"/></svg>
+                        </span>
+                        <div class="grow">
+                            <div class="t">Room @(task.Room?.RoomNumber ?? "—") · @task.TaskType.Label()</div>
+                            <div class="s">@(task.AssignedTo ?? "Unassigned") · @task.ScheduledFor.ToString("dd MMM")</div>
+                        </div>
+                        <span class="pill @task.Priority.BadgeClass()">@task.Priority.Label()</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card-surface mt-3">
+    <div class="card-head">
+        <div>
+            <h2>Occupancy by room type</h2>
+            <p>Live mix of sold rooms and revenue this month</p>
+        </div>
+    </div>
+    <div class="card-body-soft">
+        <div class="grid grid-2">
+            @foreach (var type in Model.RoomTypes)
+            {
+                <div>
+                    <div class="d-flex justify-content-between align-items-baseline mb-1">
+                        <strong style="font-size:.88rem;">@type.Name</strong>
+                        <span class="text-muted-2" style="font-size:.76rem;">@type.Occupied/@type.Rooms rooms · @type.Revenue.ToMoney(0)</span>
+                    </div>
+                    <div class="progress-thin"><span style="width:@type.Percent%"></span></div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

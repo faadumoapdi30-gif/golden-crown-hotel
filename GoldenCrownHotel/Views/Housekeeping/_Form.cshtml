@@ -1,0 +1,73 @@
+@model HousekeepingTask
+@{
+    var rooms = ViewBag.Rooms as List<Room> ?? new List<Room>();
+    var taskTypes = Enum.GetValues<HousekeepingTaskType>();
+    var priorities = Enum.GetValues<HousekeepingPriority>();
+    var statuses = Enum.GetValues<HousekeepingStatus>();
+}
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="form-grid">
+    <div>
+        <label asp-for="RoomId" class="form-label"></label>
+        <select asp-for="RoomId" class="form-select">
+            <option value="">Select a room…</option>
+            @foreach (var room in rooms)
+            {
+                <option value="@room.Id" selected="@(Model.RoomId == room.Id)">
+                    @room.RoomNumber · @(room.RoomType?.Name ?? "Unassigned") · @room.Status.Label()
+                </option>
+            }
+        </select>
+        <span asp-validation-for="RoomId" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="TaskType" class="form-label"></label>
+        <select asp-for="TaskType" class="form-select">
+            @foreach (var type in taskTypes)
+            {
+                <option value="@type" selected="@(Model.TaskType == type)">@type.Label()</option>
+            }
+        </select>
+        <span asp-validation-for="TaskType" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Priority" class="form-label"></label>
+        <select asp-for="Priority" class="form-select">
+            @foreach (var item in priorities)
+            {
+                <option value="@item" selected="@(Model.Priority == item)">@item.Label()</option>
+            }
+        </select>
+        <span asp-validation-for="Priority" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var item in statuses)
+            {
+                <option value="@item" selected="@(Model.Status == item)">@item.Label()</option>
+            }
+        </select>
+        <span asp-validation-for="Status" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="AssignedTo" class="form-label"></label>
+        <input asp-for="AssignedTo" class="form-control" placeholder="Housekeeper name" />
+        <span asp-validation-for="AssignedTo" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="ScheduledFor" class="form-label"></label>
+        <input asp-for="ScheduledFor" type="date" class="form-control" value="@Model.ScheduledFor.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="ScheduledFor" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Special instructions for this task."></textarea>
+        <span asp-validation-for="Notes" class="field-validation-error"></span>
+    </div>
+</div>

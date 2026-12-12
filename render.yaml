@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: golden-crown-hotel
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
+      # Supabase connection string. Use the Session pooler URI in the form:
+      # postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+      - key: SUPABASE_CONNECTION_STRING
+        sync: false
+      # Seed the first admin account and demo content on an empty database.
+      - key: Seed__DemoData
+        value: "true"
+      - key: Seed__AdminEmail
+        value: admin@goldencrown.com
+      - key: Seed__AdminPassword
+        sync: false
+      - key: Seed__StaffPassword
+        sync: false

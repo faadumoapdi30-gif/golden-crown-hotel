@@ -1,0 +1,82 @@
+@model List<RoomType>
+@{
+    ViewData["Title"] = "Room types";
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Inventory</span>
+        <h1>Room types</h1>
+        <p>Define the room categories guests can book, with rates, capacity and amenities.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="Rooms" asp-action="Index">Rooms</a>
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            New room type
+        </a>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card-surface">
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5 12 3.5l8 4-8 4-8-4Z"/><path d="m4 12.5 8 4 8-4M4 17l8 4 8-4"/></svg>
+            </div>
+            <h3>No room types yet</h3>
+            <p>Create your first room type so rooms can be priced and booked.</p>
+            <a class="btn btn-gold" asp-action="Create">Create room type</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var type in Model)
+        {
+            var activeRooms = type.Rooms.Count(r => r.IsActive);
+            <article class="card-surface" style="overflow:hidden;display:flex;flex-direction:column;">
+                <div style="height:150px;background:linear-gradient(140deg,#243654,#101a2b), url('@type.ImageUrl');background-size:cover;background-position:center;position:relative;">
+                    <span class="showcase-price" style="position:absolute;right:.7rem;bottom:.7rem;background:rgba(255,255,255,.95);color:var(--ink);border-radius:8px;padding:.25rem .55rem;font-size:.78rem;font-weight:700;">
+                        @type.BasePrice.ToMoney(0) <span style="font-weight:500;font-size:.62rem;color:var(--muted);">/ night</span>
+                    </span>
+                    @if (!type.IsActive)
+                    {
+                        <span class="pill pill-grey" style="position:absolute;left:.7rem;top:.7rem;">Inactive</span>
+                    }
+                </div>
+                <div class="card-body-soft" style="display:flex;flex-direction:column;flex:1;">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h2 style="font-family:var(--serif);font-size:1.15rem;margin:0;">@type.Name</h2>
+                            <div class="text-muted-2" style="font-size:.76rem;margin-top:.15rem;">
+                                @type.BedType · @type.SizeSqm m² · sleeps @type.Capacity
+                            </div>
+                        </div>
+                        <span class="badge-soft">@activeRooms room(s)</span>
+                    </div>
+
+                    <p class="text-muted-2 mt-2 mb-2" style="font-size:.78rem;">@type.Description</p>
+
+                    <div class="amenity-tags">
+                        @foreach (var amenity in type.AmenityList.Take(4))
+                        {
+                            <span>@amenity</span>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto pt-2">
+                        <a class="btn btn-outline-soft btn-sm flex-grow-1 justify-content-center" asp-action="Edit" asp-route-id="@type.Id">Edit</a>
+                        <form asp-action="Delete" method="post" data-confirm="Delete the “@type.Name” room type? This cannot be undone.">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@type.Id" />
+                            <button type="submit" class="btn btn-danger-soft btn-sm" disabled="@(activeRooms > 0)" title="@(activeRooms > 0 ? "Move or retire rooms first" : "Delete room type")">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

@@ -1,0 +1,116 @@
+@model PaymentFormViewModel
+@{
+    ViewData["Title"] = "Record payment";
+    var methods = Enum.GetValues<PaymentMethod>();
+    var statuses = Enum.GetValues<PaymentStatus>();
+    var currency = ViewData["Currency"] as string ?? "$";
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Finance</span>
+        <h1>Record payment</h1>
+        <p>Apply a payment against an outstanding reservation balance.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-action="Index">Back to payments</a>
+    </div>
+</div>
+
+<div class="card-surface pad" style="max-width:780px;">
+    <form asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid">
+            <div class="span-2">
+                <label asp-for="ReservationId" class="form-label"></label>
+                <select asp-for="ReservationId" id="ReservationId" class="form-select">
+                    <option value="">Select a reservation…</option>
+                    @foreach (var reservation in Model.OpenReservations)
+                    {
+                        <option value="@reservation.Id"
+                                data-balance="@reservation.Balance.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                selected="@(Model.ReservationId == reservation.Id)">
+                            @reservation.Reference · @(reservation.Customer?.FullName ?? "Guest") · Room @(reservation.Room?.RoomNumber ?? "—") · balance @reservation.Balance.ToMoney()
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="ReservationId" class="field-validation-error"></span>
+                @if (Model.OpenReservations.Count == 0)
+                {
+                    <div class="form-text">No reservations currently have an outstanding balance.</div>
+                }
+            </div>
+
+            <div>
+                <label asp-for="Amount" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text">@currency</span>
+                    <input asp-for="Amount" id="Amount" type="number" step="0.01" min="0.01" class="form-control" />
+                </div>
+                <span asp-validation-for="Amount" class="field-validation-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Method" class="form-label"></label>
+                <select asp-for="Method" class="form-select">
+                    @foreach (var item in methods)
+                    {
+                        <option value="@item" selected="@(Model.Method == item)">@item.Label()</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    @foreach (var item in statuses)
+                    {
+                        <option value="@item" selected="@(Model.Status == item)">@item.Label()</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label asp-for="PaidAt" class="form-label"></label>
+                <input asp-for="PaidAt" type="datetime-local" class="form-control"
+                       value="@(Model.PaidAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="PaidAt" class="field-validation-error"></span>
+            </div>
+
+            <div class="span-2">
+                <label asp-for="TransactionReference" class="form-label"></label>
+                <input asp-for="TransactionReference" class="form-control" placeholder="Card authorisation or transfer reference" />
+                <span asp-validation-for="TransactionReference" class="field-validation-error"></span>
+            </div>
+
+            <div class="span-2">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Anything to note about this payment."></textarea>
+                <span asp-validation-for="Notes" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-gold">Save payment</button>
+            <a class="btn btn-outline-soft" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const select = document.getElementById("ReservationId");
+            const amount = document.getElementById("Amount");
+            if (!select || !amount) return;
+            select.addEventListener("change", function () {
+                const option = select.selectedOptions[0];
+                if (option && option.dataset.balance) {
+                    amount.value = Number(option.dataset.balance).toFixed(2);
+                }
+            });
+        })();
+    </script>
+}

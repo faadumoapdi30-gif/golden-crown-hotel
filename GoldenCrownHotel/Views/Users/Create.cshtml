@@ -1,0 +1,67 @@
+@model UserCreateViewModel
+@{
+    ViewData["Title"] = "Add user";
+    var roles = Model.Roles.Count > 0 ? Model.Roles : AppRoles.All.ToList();
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Add team member</h1>
+        <p>Create a staff account and assign the role that matches their duties.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-action="Index">Back to users</a>
+    </div>
+</div>
+
+<div class="card-surface pad" style="max-width:780px;">
+    <form asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid">
+            <div>
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" placeholder="Layla Hassan" />
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+            <div>
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="name@goldencrown.com" />
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="JobTitle" class="form-label"></label>
+                <input asp-for="JobTitle" class="form-control" placeholder="Front Desk Agent" />
+                <span asp-validation-for="JobTitle" class="field-validation-error"></span>
+            </div>
+            <div>
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    @foreach (var role in roles)
+                    {
+                        <option value="@role" selected="@(Model.Role == role)">@role</option>
+                    }
+                </select>
+                <span asp-validation-for="Role" class="field-validation-error"></span>
+            </div>
+
+            <div class="span-2">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 8 characters with upper case, lower case, a number and a symbol.</div>
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-gold">Create user</button>
+            <a class="btn btn-outline-soft" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

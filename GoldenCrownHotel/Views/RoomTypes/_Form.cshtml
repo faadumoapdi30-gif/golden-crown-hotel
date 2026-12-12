@@ -1,0 +1,62 @@
+@model RoomType
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="form-grid">
+    <div class="span-2">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Deluxe King" />
+        <span asp-validation-for="Name" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="What makes this room special?"></textarea>
+        <span asp-validation-for="Description" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="BasePrice" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">@(ViewData["Currency"] as string ?? "$")</span>
+            <input asp-for="BasePrice" type="number" step="0.01" min="0" class="form-control" />
+        </div>
+        <span asp-validation-for="BasePrice" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Capacity" class="form-label"></label>
+        <input asp-for="Capacity" type="number" min="1" max="20" class="form-control" />
+        <span asp-validation-for="Capacity" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="BedType" class="form-label"></label>
+        <input asp-for="BedType" class="form-control" placeholder="e.g. King bed" />
+        <span asp-validation-for="BedType" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="SizeSqm" class="form-label"></label>
+        <input asp-for="SizeSqm" type="number" min="0" max="1000" class="form-control" />
+        <span asp-validation-for="SizeSqm" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <label asp-for="Amenities" class="form-label"></label>
+        <input asp-for="Amenities" class="form-control" placeholder="Wi-Fi, Smart TV, Minibar, Rain shower" />
+        <div class="form-text">Separate amenities with commas.</div>
+        <span asp-validation-for="Amenities" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <input asp-for="ImageUrl" class="form-control" placeholder="https://…" />
+        <span asp-validation-for="ImageUrl" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Room type is active and bookable</label>
+        </div>
+    </div>
+</div>

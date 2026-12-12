@@ -1,0 +1,223 @@
+@model HousekeepingBoardViewModel
+@{
+    ViewData["Title"] = "Housekeeping";
+    var status = ViewBag.Status as HousekeepingStatus?;
+    var priority = ViewBag.Priority as HousekeepingPriority?;
+    var query = ViewBag.Query as string;
+    var date = ViewBag.Date as DateOnly?;
+    var statuses = ViewBag.Statuses as HousekeepingStatus[] ?? Enum.GetValues<HousekeepingStatus>();
+    var priorities = ViewBag.Priorities as HousekeepingPriority[] ?? Enum.GetValues<HousekeepingPriority>();
+    var today = ViewBag.Today as DateOnly? ?? DateOnly.FromDateTime(DateTime.Today);
+    var rooms = Model.Rooms;
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Operations</span>
+        <h1>Housekeeping</h1>
+        <p>@Model.Tasks.Count task(s) in view. Keep rooms turning over on time and in sequence.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="Rooms" asp-action="Index">Rooms</a>
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            Schedule task
+        </a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Pending</div>
+                <div class="stat-value">@Model.Pending</div>
+            </div>
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Waiting to be started</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">In progress</div>
+                <div class="stat-value">@Model.InProgress</div>
+            </div>
+            <span class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5.5 15 3l1.6 6.2-4.9 2.1L9 5.5Z"/><path d="M12 11.5V21M8 21h8"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Rooms being serviced</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Completed today</div>
+                <div class="stat-value">@Model.CompletedToday</div>
+            </div>
+            <span class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Turned over today</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Overdue</div>
+                <div class="stat-value">@Model.Overdue</div>
+            </div>
+            <span class="stat-icon red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v5M12 16.5v.01"/><path d="M10.3 4.3 3.7 16a2 2 0 0 0 1.7 3h13.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Past their scheduled day</div>
+    </div>
+</div>
+
+<div class="card-surface pad mb-3">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <div class="search-field flex-grow-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" name="q" value="@query" class="form-control" placeholder="Search room or assignee…" />
+        </div>
+        <select name="status" class="form-select" style="min-width:140px;">
+            <option value="">All statuses</option>
+            @foreach (var item in statuses)
+            {
+                <option value="@item" selected="@(status == item)">@item.Label()</option>
+            }
+        </select>
+        <select name="priority" class="form-select" style="min-width:130px;">
+            <option value="">All priorities</option>
+            @foreach (var item in priorities)
+            {
+                <option value="@item" selected="@(priority == item)">@item.Label()</option>
+            }
+        </select>
+        <input type="date" name="date" value="@(date?.ToString("yyyy-MM-dd"))" class="form-control" title="Scheduled for" />
+        <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(query) || status.HasValue || priority.HasValue || date.HasValue)
+        {
+            <a class="btn btn-ghost btn-sm" asp-action="Index">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="card-surface mb-3">
+    <div class="card-head">
+        <div>
+            <h2>Task board</h2>
+            <p>Work through departures first, then stayovers</p>
+        </div>
+    </div>
+
+    @if (Model.Tasks.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5.5 15 3l1.6 6.2-4.9 2.1L9 5.5Z"/><path d="M12 11.5V21M8 21h8"/></svg>
+            </div>
+            <h3>Nothing on the board</h3>
+            <p>No housekeeping tasks match these filters. Schedule one to get started.</p>
+            <a class="btn btn-gold" asp-action="Create">Schedule task</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        <th>Task</th>
+                        <th>Priority</th>
+                        <th>Assigned</th>
+                        <th>Scheduled</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model.Tasks)
+                    {
+                        <tr>
+                            <td class="primary">@(task.Room?.RoomNumber ?? "—")<span class="sub">@(task.Room?.RoomType?.Name ?? "")</span></td>
+                            <td>@task.TaskType.Label()<span class="sub">@(task.Notes ?? "")</span></td>
+                            <td><span class="pill @task.Priority.BadgeClass()">@task.Priority.Label()</span></td>
+                            <td>@(task.AssignedTo ?? "Unassigned")</td>
+                            <td class="nowrap">
+                                @task.ScheduledFor.ToString("dd MMM")
+                                @if (task.IsOverdue)
+                                {
+                                    <span class="sub is-red">Overdue</span>
+                                }
+                            </td>
+                            <td><span class="pill @task.Status.BadgeClass()">@task.Status.Label()</span></td>
+                            <td>
+                                <div class="actions">
+                                    @if (task.Status == HousekeepingStatus.Pending)
+                                    {
+                                        <form asp-action="UpdateStatus" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@task.Id" />
+                                            <input type="hidden" name="status" value="@HousekeepingStatus.InProgress" />
+                                            <button type="submit" class="btn btn-outline-soft btn-sm">Start</button>
+                                        </form>
+                                    }
+                                    @if (task.Status == HousekeepingStatus.InProgress)
+                                    {
+                                        <form asp-action="UpdateStatus" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@task.Id" />
+                                            <input type="hidden" name="status" value="@HousekeepingStatus.Completed" />
+                                            <button type="submit" class="btn btn-gold btn-sm">Complete</button>
+                                        </form>
+                                    }
+                                    @if (task.Status == HousekeepingStatus.Completed)
+                                    {
+                                        <form asp-action="UpdateStatus" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@task.Id" />
+                                            <input type="hidden" name="status" value="@HousekeepingStatus.Inspected" />
+                                            <button type="submit" class="btn btn-outline-soft btn-sm">Inspect</button>
+                                        </form>
+                                    }
+                                    <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@task.Id">Edit</a>
+                                    <form asp-action="Delete" method="post" data-confirm="Remove this housekeeping task?">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@task.Id" />
+                                        <button type="submit" class="btn btn-ghost btn-sm text-red">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card-surface">
+    <div class="card-head">
+        <div>
+            <h2>Room status board</h2>
+            <p>@rooms.Count active room(s)</p>
+        </div>
+    </div>
+    <div class="card-body-soft">
+        <div class="room-board">
+            @foreach (var room in rooms)
+            {
+                var cls = room.Status.ToString().ToLowerInvariant();
+                <div class="room-chip @cls" title="@room.Status.Label()">
+                    @room.RoomNumber
+                    <span>@room.Status.Label()</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

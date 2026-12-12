@@ -1,0 +1,69 @@
+@model UserEditViewModel
+@{
+    ViewData["Title"] = "Edit user";
+    var roles = Model.Roles.Count > 0 ? Model.Roles : AppRoles.All.ToList();
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Edit @Model.FullName</h1>
+        <p>Update the profile, role or access state for this team member.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-action="Index">Back to users</a>
+        <a class="btn btn-outline-soft" asp-action="ResetPassword" asp-route-id="@Model.Id">Reset password</a>
+    </div>
+</div>
+
+<div class="card-surface pad" style="max-width:780px;">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid">
+            <div>
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+            <div>
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="JobTitle" class="form-label"></label>
+                <input asp-for="JobTitle" class="form-control" />
+                <span asp-validation-for="JobTitle" class="field-validation-error"></span>
+            </div>
+            <div>
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    @foreach (var role in roles)
+                    {
+                        <option value="@role" selected="@(Model.Role == role)">@role</option>
+                    }
+                </select>
+                <span asp-validation-for="Role" class="field-validation-error"></span>
+            </div>
+
+            <div class="span-2">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">Account is active and can sign in</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-gold">Save changes</button>
+            <a class="btn btn-outline-soft" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

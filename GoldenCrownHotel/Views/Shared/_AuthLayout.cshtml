@@ -1,0 +1,68 @@
+@{
+    var hotel = ViewData["Hotel"] as HotelSettings ?? HotelSettings.Default;
+    var pageTitle = ViewData["Title"] as string ?? "Sign in";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle · @hotel.Name</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <main class="auth-split">
+        <section class="auth-brand">
+            <div class="inner">
+                <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 mb-5 text-decoration-none">
+                    <span class="brand-mark"><img src="~/images/logo.svg" alt="" width="23" height="23" /></span>
+                    <span>
+                        <span class="brand-name d-block">@hotel.Name</span>
+                        <span class="brand-sub">Hotel Management</span>
+                    </span>
+                </a>
+
+                <span class="eyebrow">Front office · Operations · Revenue</span>
+                <h1>Run every stay with <em>quiet confidence.</em></h1>
+                <p>
+                    One elegant workspace for reservations, check-in, housekeeping, billing and reporting —
+                    built for teams that care about the details.
+                </p>
+
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4 4L19 7"/></svg></span>
+                        Live room availability and conflict-free bookings
+                    </div>
+                    <div class="auth-feature">
+                        <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4 4L19 7"/></svg></span>
+                        Guest profiles, folios and payment tracking
+                    </div>
+                    <div class="auth-feature">
+                        <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4 4L19 7"/></svg></span>
+                        Housekeeping board with turnaround visibility
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-footnote">
+                @hotel.Address · @hotel.Phone
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            @RenderBody()
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

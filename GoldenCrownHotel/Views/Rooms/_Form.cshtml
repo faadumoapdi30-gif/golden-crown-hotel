@@ -1,0 +1,54 @@
+@model Room
+@{
+    var roomTypes = ViewBag.RoomTypes as List<RoomType> ?? new List<RoomType>();
+    var statuses = Enum.GetValues<RoomStatus>();
+}
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="form-grid">
+    <div>
+        <label asp-for="RoomNumber" class="form-label"></label>
+        <input asp-for="RoomNumber" class="form-control" placeholder="e.g. 214" />
+        <span asp-validation-for="RoomNumber" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Floor" class="form-label"></label>
+        <input asp-for="Floor" type="number" min="0" max="200" class="form-control" />
+        <span asp-validation-for="Floor" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="RoomTypeId" class="form-label"></label>
+        <select asp-for="RoomTypeId" class="form-select">
+            <option value="">Select a room type…</option>
+            @foreach (var type in roomTypes)
+            {
+                <option value="@type.Id" selected="@(Model.RoomTypeId == type.Id)">
+                    @type.Name · @type.BasePrice.ToMoney(0)/night · sleeps @type.Capacity
+                </option>
+            }
+        </select>
+        <span asp-validation-for="RoomTypeId" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var status in statuses)
+            {
+                <option value="@status" selected="@(Model.Status == status)">@status.Label()</option>
+            }
+        </select>
+        <span asp-validation-for="Status" class="field-validation-error"></span>
+    </div>
+    <div class="span-2">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Anything the team should know about this room."></textarea>
+        <span asp-validation-for="Notes" class="field-validation-error"></span>
+    </div>
+    <div class="span-2">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Room is active and bookable</label>
+        </div>
+    </div>
+</div>

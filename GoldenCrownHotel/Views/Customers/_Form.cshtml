@@ -1,0 +1,73 @@
+@model Customer
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="form-grid">
+    <div>
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" placeholder="Olivia" />
+        <span asp-validation-for="FirstName" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" placeholder="Bennett" />
+        <span asp-validation-for="LastName" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" placeholder="guest@example.com" />
+        <span asp-validation-for="Email" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="+1 555 010 2040" />
+        <span asp-validation-for="Phone" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Nationality" class="form-label"></label>
+        <input asp-for="Nationality" class="form-control" placeholder="British" />
+        <span asp-validation-for="Nationality" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="IdNumber" class="form-label"></label>
+        <input asp-for="IdNumber" class="form-control" placeholder="Passport or national ID" />
+        <span asp-validation-for="IdNumber" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="DateOfBirth" class="form-label"></label>
+        <input asp-for="DateOfBirth" type="date" class="form-control" />
+        <span asp-validation-for="DateOfBirth" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Country" class="form-label"></label>
+        <input asp-for="Country" class="form-control" placeholder="United Kingdom" />
+        <span asp-validation-for="Country" class="field-validation-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" placeholder="London" />
+        <span asp-validation-for="City" class="field-validation-error"></span>
+    </div>
+    <div>
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" placeholder="Street address" />
+        <span asp-validation-for="Address" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Allergies, preferences or VIP notes."></textarea>
+        <span asp-validation-for="Notes" class="field-validation-error"></span>
+    </div>
+
+    <div class="span-2">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Guest profile is active</label>
+        </div>
+    </div>
+</div>

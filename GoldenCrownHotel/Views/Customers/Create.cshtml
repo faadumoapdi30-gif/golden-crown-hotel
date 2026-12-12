@@ -1,0 +1,29 @@
+@model Customer
+@{
+    ViewData["Title"] = "Add customer";
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Guest directory</span>
+        <h1>Add customer</h1>
+        <p>Create a guest profile to attach reservations and payment history.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-action="Index">Back to customers</a>
+    </div>
+</div>
+
+<div class="card-surface pad" style="max-width:860px;">
+    <form asp-action="Create" method="post" novalidate>
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-gold">Create customer</button>
+            <a class="btn btn-outline-soft" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

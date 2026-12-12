@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="card-surface pad mx-auto text-center" style="max-width:520px;margin-top:3rem;">
+    <div class="empty-state">
+        <div class="icon-wrap" style="background:var(--danger-soft);border-color:#f5d2cf;color:var(--danger);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3.5 4.5 6v6c0 4.3 3.2 7.6 7.5 9 4.3-1.4 7.5-4.7 7.5-9V6L12 3.5Z"/><path d="M12 9v4M12 16.2v.01"/></svg>
+        </div>
+        <h3>You don’t have access to this area</h3>
+        <p>Your role does not include this module. If you believe this is a mistake, contact an administrator.</p>
+        <a class="btn btn-gold" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+    </div>
+</div>

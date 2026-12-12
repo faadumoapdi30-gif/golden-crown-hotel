@@ -1,0 +1,98 @@
+@model List<Customer>
+@{
+    ViewData["Title"] = "Customers";
+    var query = ViewBag.Query as string;
+    var includeInactive = ViewBag.IncludeInactive as bool? ?? false;
+    var stays = ViewBag.Stays as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var spent = ViewBag.Spent as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Guest directory</span>
+        <h1>Customers</h1>
+        <p>@Model.Count guest profile(s). Keep contact details and stay history in one place.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            Add customer
+        </a>
+    </div>
+</div>
+
+<div class="card-surface pad mb-3">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <div class="search-field flex-grow-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" name="q" value="@query" class="form-control" placeholder="Search name, phone or email…" />
+        </div>
+        <div class="form-check form-switch mb-0">
+            <input type="checkbox" name="includeInactive" value="true" class="form-check-input" id="includeInactive" checked="@includeInactive" />
+            <label class="form-check-label small" for="includeInactive">Include archived</label>
+        </div>
+        <button type="submit" class="btn btn-navy btn-sm">Search</button>
+        @if (!string.IsNullOrWhiteSpace(query) || includeInactive)
+        {
+            <a class="btn btn-ghost btn-sm" asp-action="Index">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="card-surface">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Guest</th>
+                    <th>Contact</th>
+                    <th>Location</th>
+                    <th class="num">Stays</th>
+                    <th class="num">Total spent</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="guest-cell">
+                                <span class="avatar sm">@customer.Initials</span>
+                                <div>
+                                    <strong>@customer.FullName</strong>
+                                    <span>@(customer.Nationality ?? "—")@(customer.IsActive ? "" : " · Archived")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @(customer.Phone)
+                            <span class="sub">@(customer.Email ?? "No email")</span>
+                        </td>
+                        <td>@(customer.City ?? "—")<span class="sub">@(customer.Country ?? "")</span></td>
+                        <td class="num">@stays.GetValueOrDefault(customer.Id)</td>
+                        <td class="num">@spent.GetValueOrDefault(customer.Id).ToMoney()</td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@customer.Id">View</a>
+                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@customer.Id">Edit</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6.2"/></svg>
+            </div>
+            <h3>No customers match</h3>
+            <p>Try a different search, or add a guest to the directory.</p>
+            <a class="btn btn-gold" asp-action="Create">Add customer</a>
+        </div>
+    }
+</div>

@@ -1,0 +1,89 @@
+@model List<UserListItem>
+@{
+    ViewData["Title"] = "User management";
+    var adminCount = ViewBag.AdminCount as int? ?? 0;
+
+    string RolePill(string role) => role switch
+    {
+        "Admin" => "pill-navy",
+        "Manager" => "pill-blue",
+        "Receptionist" => "pill-green",
+        "Housekeeper" => "pill-gold",
+        _ => "pill-grey"
+    };
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>User management</h1>
+        <p>@Model.Count team member(s) · @adminCount administrator(s). Control roles and access.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="Settings" asp-action="Index">Hotel settings</a>
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            Add user
+        </a>
+    </div>
+</div>
+
+<div class="card-surface">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Team member</th>
+                    <th>Job title</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last sign-in</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="guest-cell">
+                                <span class="avatar sm">@item.User.Initials</span>
+                                <div>
+                                    <strong>@item.User.FullName</strong>
+                                    <span>@item.User.Email</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(item.User.JobTitle ?? "—")</td>
+                        <td><span class="pill @RolePill(item.Role)">@item.Role</span></td>
+                        <td>
+                            @if (item.User.IsActive)
+                            {
+                                <span class="pill pill-green">Active</span>
+                            }
+                            else
+                            {
+                                <span class="pill pill-red">Disabled</span>
+                            }
+                        </td>
+                        <td class="nowrap">@(item.User.LastLoginAt?.ToLocalTime().ToString("dd MMM, HH:mm") ?? "Never")</td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@item.User.Id">Edit</a>
+                                <a class="btn btn-ghost btn-sm" asp-action="ResetPassword" asp-route-id="@item.User.Id">Reset password</a>
+                                <form asp-action="ToggleActive" method="post"
+                                      data-confirm="@(item.User.IsActive ? $"Deactivate {item.User.FullName}? They will be signed out." : $"Reactivate {item.User.FullName}?")">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.User.Id" />
+                                    <button type="submit" class="btn btn-ghost btn-sm @(item.User.IsActive ? "text-red" : "text-green")">
+                                        @(item.User.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

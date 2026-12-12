@@ -1,0 +1,138 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Hotel settings";
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Hotel settings</h1>
+        <p>These details appear across the dashboard, invoices and the public landing page.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="Users" asp-action="Index">User management</a>
+        <a class="btn btn-outline-soft" asp-controller="Home" asp-action="Index" target="_blank">Preview site</a>
+    </div>
+</div>
+
+<form asp-action="Index" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="detail-grid">
+        <div class="d-flex flex-column gap-3">
+            <div class="card-surface pad">
+                <div class="form-section">
+                    <div class="form-section-title">Identity</div>
+                    <div class="form-grid">
+                        <div class="span-2">
+                            <label asp-for="HotelName" class="form-label"></label>
+                            <input asp-for="HotelName" class="form-control" placeholder="Golden Crown Hotel" />
+                            <span asp-validation-for="HotelName" class="field-validation-error"></span>
+                        </div>
+                        <div class="span-2">
+                            <label asp-for="Tagline" class="form-label"></label>
+                            <input asp-for="Tagline" class="form-control" placeholder="A landmark of quiet luxury" />
+                            <span asp-validation-for="Tagline" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Contact</div>
+                    <div class="form-grid">
+                        <div class="span-2">
+                            <label asp-for="Address" class="form-label"></label>
+                            <input asp-for="Address" class="form-control" placeholder="1 Crown Avenue, City" />
+                            <span asp-validation-for="Address" class="field-validation-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="+1 555 010 1000" />
+                            <span asp-validation-for="Phone" class="field-validation-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="stay@goldencrown.com" />
+                            <span asp-validation-for="Email" class="field-validation-error"></span>
+                        </div>
+                        <div class="span-2">
+                            <label asp-for="Website" class="form-label"></label>
+                            <input asp-for="Website" class="form-control" placeholder="www.goldencrown.com" />
+                            <span asp-validation-for="Website" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Billing &amp; operations</div>
+                    <div class="form-grid">
+                        <div>
+                            <label asp-for="CurrencySymbol" class="form-label"></label>
+                            <input asp-for="CurrencySymbol" class="form-control" placeholder="$" />
+                            <span asp-validation-for="CurrencySymbol" class="field-validation-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="TaxRate" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="TaxRate" type="number" step="0.1" min="0" max="50" class="form-control" />
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <span asp-validation-for="TaxRate" class="field-validation-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="CheckInTime" class="form-label"></label>
+                            <input asp-for="CheckInTime" type="time" class="form-control" />
+                            <span asp-validation-for="CheckInTime" class="field-validation-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="CheckOutTime" class="form-label"></label>
+                            <input asp-for="CheckOutTime" type="time" class="form-control" />
+                            <span asp-validation-for="CheckOutTime" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-gold">Save settings</button>
+                    <a class="btn btn-outline-soft" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+                </div>
+            </div>
+        </div>
+
+        <aside class="summary-panel">
+            <div class="card-surface">
+                <div class="card-head"><h2>Live preview</h2></div>
+                <div class="card-body-soft">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="brand-mark" style="width:42px;height:42px;">
+                            <img src="~/images/logo.svg" alt="" width="26" height="26" />
+                        </span>
+                        <div>
+                            <strong style="font-family:var(--serif);font-size:1.05rem;">@Model.HotelName</strong>
+                            <div class="text-muted-2" style="font-size:.76rem;">@Model.Tagline</div>
+                        </div>
+                    </div>
+                    <div class="detail-list">
+                        <div class="detail-item"><span class="k">Address</span><span class="v">@(string.IsNullOrWhiteSpace(Model.Address) ? "—" : Model.Address)</span></div>
+                        <div class="detail-item"><span class="k">Phone</span><span class="v">@(string.IsNullOrWhiteSpace(Model.Phone) ? "—" : Model.Phone)</span></div>
+                        <div class="detail-item"><span class="k">Email</span><span class="v">@(string.IsNullOrWhiteSpace(Model.Email) ? "—" : Model.Email)</span></div>
+                        <div class="detail-item"><span class="k">Currency</span><span class="v">@Model.CurrencySymbol</span></div>
+                        <div class="detail-item"><span class="k">Tax</span><span class="v">@Model.TaxRate%</span></div>
+                        <div class="detail-item"><span class="k">Check-in</span><span class="v">@Model.CheckInTime</span></div>
+                        <div class="detail-item"><span class="k">Check-out</span><span class="v">@Model.CheckOutTime</span></div>
+                    </div>
+                    <div class="divider"></div>
+                    <p class="text-muted-2 mb-0" style="font-size:.78rem;">
+                        Saving updates the currency symbol used on new invoices and the tax applied to new reservations.
+                        Existing bookings keep the figures captured at the time they were made.
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

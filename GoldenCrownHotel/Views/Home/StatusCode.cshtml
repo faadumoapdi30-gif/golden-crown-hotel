@@ -1,0 +1,34 @@
+@{
+    Layout = null;
+    var hotel = ViewData["Hotel"] as HotelSettings ?? HotelSettings.Default;
+    var code = ViewData["Code"]?.ToString() ?? "404";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @hotel.Name</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="error-page">
+        <div>
+            <div class="code">@code</div>
+            <h1>@ViewData["Title"]</h1>
+            <p>
+                @(code == "404"
+                    ? "The page you are looking for has checked out. Let us guide you back to the lobby."
+                    : "We could not complete that request. Please return to the dashboard and try again.")
+            </p>
+            <div class="d-flex gap-2 justify-content-center">
+                <a class="btn btn-gold" asp-controller="Dashboard" asp-action="Index">Go to dashboard</a>
+                <a class="btn btn-outline-soft" asp-controller="Home" asp-action="Index">Return home</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

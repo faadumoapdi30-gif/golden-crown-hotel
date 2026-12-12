@@ -1,0 +1,142 @@
+@model List<Room>
+@{
+    ViewData["Title"] = "Rooms";
+    var roomTypes = ViewBag.RoomTypes as List<RoomType> ?? new List<RoomType>();
+    var statuses = ViewBag.Statuses as RoomStatus[] ?? Enum.GetValues<RoomStatus>();
+    var currentStatus = ViewBag.Status as RoomStatus?;
+    var typeId = ViewBag.TypeId as int?;
+    var includeInactive = ViewBag.IncludeInactive as bool? ?? false;
+    var query = ViewBag.Query as string;
+    var guests = (ViewBag.CurrentGuests as List<Reservation> ?? new List<Reservation>())
+        .GroupBy(r => r.RoomId)
+        .ToDictionary(g => g.Key, g => g.First());
+    var counts = statuses.ToDictionary(s => s, s => Model.Count(r => r.Status == s));
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Inventory</span>
+        <h1>Rooms</h1>
+        <p>@Model.Count room(s) in view. Track availability, housekeeping state and maintenance.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="RoomTypes" asp-action="Index">Room types</a>
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            Add room
+        </a>
+    </div>
+</div>
+
+<div class="card-surface pad mb-3">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <div class="search-field flex-grow-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" name="q" value="@query" class="form-control" placeholder="Search room number or type…" />
+        </div>
+        <select name="status" class="form-select" style="min-width:150px;">
+            <option value="">All statuses</option>
+            @foreach (var status in statuses)
+            {
+                <option value="@status" selected="@(currentStatus == status)">@status.Label()</option>
+            }
+        </select>
+        <select name="typeId" class="form-select" style="min-width:170px;">
+            <option value="">All room types</option>
+            @foreach (var type in roomTypes)
+            {
+                <option value="@type.Id" selected="@(typeId == type.Id)">@type.Name</option>
+            }
+        </select>
+        <div class="form-check form-switch mb-0">
+            <input type="checkbox" name="includeInactive" value="true" class="form-check-input" id="includeInactive" checked="@includeInactive" />
+            <label class="form-check-label small" for="includeInactive">Show retired</label>
+        </div>
+        <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(query) || currentStatus.HasValue || typeId.HasValue)
+        {
+            <a class="btn btn-ghost btn-sm" asp-action="Index">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @foreach (var status in statuses)
+    {
+        <span class="pill @status.BadgeClass()">@status.Label() · @counts[status]</span>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card-surface">
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 18.5v-11M21 18.5v-6a3 3 0 0 0-3-3H9.5a2 2 0 0 0-2 2v7"/><path d="M3 15.5h18"/></svg>
+            </div>
+            <h3>No rooms match those filters</h3>
+            <p>Try clearing the search or switching status, or add a new room to get started.</p>
+            <a class="btn btn-gold" asp-action="Create">Add a room</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="room-grid">
+        @foreach (var room in Model)
+        {
+            guests.TryGetValue(room.Id, out var guest);
+            <article class="room-card">
+                <div class="top">
+                    <div>
+                        <div class="number">@room.RoomNumber</div>
+                        <div class="type">@(room.RoomType?.Name ?? "Unassigned") · Floor @room.Floor</div>
+                    </div>
+                    <span class="pill @room.Status.BadgeClass()">@room.Status.Label()</span>
+                </div>
+
+                @if (!room.IsActive)
+                {
+                    <div class="guest" style="background:var(--danger-soft);color:#962f29;">Retired from inventory</div>
+                }
+                else if (guest is not null)
+                {
+                    <div class="guest">
+                        <strong>@guest.Customer?.FullName</strong><br />
+                        Until @guest.CheckOutDate.ToString("dd MMM") · @guest.Reference
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(room.Notes))
+                {
+                    <div class="guest">@room.Notes</div>
+                }
+
+                <div class="foot">
+                    <span>@(room.RoomType is null ? "—" : room.RoomType.BasePrice.ToMoney(0) + " / night")</span>
+                    <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@room.Id">Edit</a>
+                </div>
+
+                <div class="d-flex gap-1 flex-wrap">
+                    <form asp-action="SetStatus" method="post" class="d-flex gap-1 flex-grow-1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@room.Id" />
+                        <select name="status" class="form-select form-select-sm" style="min-width:110px;font-size:.75rem;">
+                            @foreach (var status in statuses)
+                            {
+                                <option value="@status" selected="@(room.Status == status)">@status.Label()</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-outline-soft btn-sm">Set</button>
+                    </form>
+                    <form asp-action="ToggleActive" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@room.Id" />
+                        <button type="submit" class="btn btn-ghost btn-sm" title="@(room.IsActive ? "Retire room" : "Reactivate room")">
+                            @(room.IsActive ? "Retire" : "Restore")
+                        </button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+}

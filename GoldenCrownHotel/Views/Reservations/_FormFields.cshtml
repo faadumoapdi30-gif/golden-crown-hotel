@@ -1,0 +1,121 @@
+@model ReservationFormViewModel
+@{
+    var currency = ViewData["Currency"] as string ?? "$";
+    var statuses = new[] { ReservationStatus.Pending, ReservationStatus.Confirmed };
+}
+
+<div class="res-grid">
+    <div class="card-surface pad">
+        <div class="form-section">
+            <div class="form-section-title">Guest &amp; room</div>
+            <div class="form-grid">
+                <div class="span-2">
+                    <label asp-for="CustomerId" class="form-label"></label>
+                    <div class="d-flex gap-2">
+                        <select asp-for="CustomerId" id="customerSelect" class="form-select">
+                            <option value="">Select a guest…</option>
+                            @foreach (var customer in Model.Customers)
+                            {
+                                <option value="@customer.Id" selected="@(Model.CustomerId == customer.Id)">
+                                    @customer.FullName · @customer.Phone
+                                </option>
+                            }
+                        </select>
+                        <a class="btn btn-outline-soft" asp-controller="Customers" asp-action="Create">New guest</a>
+                    </div>
+                    <span asp-validation-for="CustomerId" class="field-validation-error"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CheckInDate" class="form-label"></label>
+                    <input asp-for="CheckInDate" id="checkIn" type="date" class="form-control"
+                           value="@Model.CheckInDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="CheckInDate" class="field-validation-error"></span>
+                </div>
+                <div>
+                    <label asp-for="CheckOutDate" class="form-label"></label>
+                    <input asp-for="CheckOutDate" id="checkOut" type="date" class="form-control"
+                           value="@Model.CheckOutDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="CheckOutDate" class="field-validation-error"></span>
+                </div>
+
+                <div class="span-2">
+                    <label asp-for="RoomId" class="form-label"></label>
+                    <select asp-for="RoomId" id="roomSelect" class="form-select">
+                        <option value="">Select a room…</option>
+                        @foreach (var room in Model.Rooms)
+                        {
+                            <option value="@room.Id"
+                                    data-rate="@room.Rate.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-capacity="@room.Capacity"
+                                    selected="@(Model.RoomId == room.Id)">
+                                @room.RoomNumber · @room.TypeName · @room.Rate.ToMoney(0)/night · sleeps @room.Capacity
+                            </option>
+                        }
+                    </select>
+                    <div class="form-text" id="roomHelp">Choose dates to see available rooms.</div>
+                    <span asp-validation-for="RoomId" class="field-validation-error"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Adults" class="form-label"></label>
+                    <input asp-for="Adults" type="number" min="1" max="20" class="form-control" />
+                    <span asp-validation-for="Adults" class="field-validation-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Children" class="form-label"></label>
+                    <input asp-for="Children" type="number" min="0" max="10" class="form-control" />
+                    <span asp-validation-for="Children" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-title">Booking details</div>
+            <div class="form-grid">
+                <div>
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select">
+                        @foreach (var status in statuses)
+                        {
+                            <option value="@status" selected="@(Model.Status == status)">@status.Label()</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Status" class="field-validation-error"></span>
+                </div>
+                <div class="d-flex align-items-end">
+                    <div class="date-banner w-100">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+                        Rate is set from the room type and recalculated when saved.
+                    </div>
+                </div>
+                <div class="span-2">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Preferences, accessibility needs or special requests."></textarea>
+                    <span asp-validation-for="Notes" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="summary-panel">
+        <div class="card-surface">
+            <div class="card-head">
+                <h2>Stay summary</h2>
+                <span class="badge-soft">@currency</span>
+            </div>
+            <div class="card-body-soft">
+                <div class="detail-list">
+                    <div class="detail-item"><span class="k">Nights</span><span class="v" id="sumNights">@Model.Nights</span></div>
+                    <div class="detail-item"><span class="k">Nightly rate</span><span class="v" id="sumRate">@Model.RoomRate.ToMoney()</span></div>
+                    <div class="detail-item"><span class="k">Subtotal</span><span class="v" id="sumSubtotal">@Model.Subtotal.ToMoney()</span></div>
+                    <div class="detail-item"><span class="k" id="taxLabel">Tax (@Model.TaxRate%)</span><span class="v" id="sumTax">@Model.Tax.ToMoney()</span></div>
+                </div>
+                <div class="summary-total mt-3">
+                    <div class="line total"><span>Total due</span><span id="sumTotal">@Model.Total.ToMoney()</span></div>
+                </div>
+                <p class="form-text mt-2 mb-0">A deposit can be recorded after the reservation is created.</p>
+            </div>
+        </div>
+    </aside>
+</div>

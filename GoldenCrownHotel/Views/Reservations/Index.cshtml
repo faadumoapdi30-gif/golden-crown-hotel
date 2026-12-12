@@ -1,0 +1,143 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Reservations";
+    var query = ViewBag.Query as string;
+    var status = ViewBag.Status as ReservationStatus?;
+    var from = ViewBag.From as DateOnly?;
+    var to = ViewBag.To as DateOnly?;
+    var statuses = ViewBag.Statuses as ReservationStatus[] ?? Enum.GetValues<ReservationStatus>();
+    var page = ViewBag.Page as int? ?? 1;
+    var totalPages = ViewBag.TotalPages as int? ?? 1;
+    var total = ViewBag.Total as int? ?? Model.Count;
+    var today = ViewBag.Today as DateOnly? ?? DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Front desk</span>
+        <h1>Reservations</h1>
+        <p>@total booking(s) match your filters. Manage arrivals, stays and cancellations in one place.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="CheckIn" asp-action="Index">Check-in desk</a>
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            New reservation
+        </a>
+    </div>
+</div>
+
+<div class="card-surface pad mb-3">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <div class="search-field flex-grow-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" name="q" value="@query" class="form-control" placeholder="Search reference, guest or phone…" />
+        </div>
+        <select name="status" class="form-select" style="min-width:150px;">
+            <option value="">All statuses</option>
+            @foreach (var item in statuses)
+            {
+                <option value="@item" selected="@(status == item)">@item.Label()</option>
+            }
+        </select>
+        <input type="date" name="from" value="@(from?.ToString("yyyy-MM-dd"))" class="form-control" title="Arriving from" />
+        <input type="date" name="to" value="@(to?.ToString("yyyy-MM-dd"))" class="form-control" title="Departing by" />
+        <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(query) || status.HasValue || from.HasValue || to.HasValue)
+        {
+            <a class="btn btn-ghost btn-sm" asp-action="Index">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="card-surface">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Stay</th>
+                    <th class="num">Total</th>
+                    <th class="num">Balance</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reservation in Model)
+                {
+                    var isArriving = reservation.CheckInDate == today
+                        && (reservation.Status == ReservationStatus.Confirmed || reservation.Status == ReservationStatus.Pending);
+                    <tr>
+                        <td>
+                            <a class="primary" asp-action="Details" asp-route-id="@reservation.Id">@reservation.Reference</a>
+                            <span class="sub">@reservation.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+                        </td>
+                        <td>
+                            <div class="guest-cell">
+                                <span class="avatar sm">@(reservation.Customer?.Initials ?? "?")</span>
+                                <div>
+                                    <strong>@(reservation.Customer?.FullName ?? "Guest")</strong>
+                                    <span>@(reservation.Customer?.Phone ?? "")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(reservation.Room?.RoomNumber ?? "—")<span class="sub">@(reservation.Room?.RoomType?.Name ?? "")</span></td>
+                        <td class="nowrap">
+                            @reservation.CheckInDate.ToString("dd MMM") – @reservation.CheckOutDate.ToString("dd MMM")
+                            <span class="sub">@reservation.Nights night(s) · @reservation.Adults adult(s)@(reservation.Children > 0 ? $", {reservation.Children} child(ren)" : "")</span>
+                        </td>
+                        <td class="num">@reservation.TotalAmount.ToMoney()</td>
+                        <td class="num @(reservation.Balance > 0 ? "is-red" : "text-green")">
+                            @(reservation.Balance > 0 ? reservation.Balance.ToMoney() : "Settled")
+                        </td>
+                        <td>
+                            <span class="pill @reservation.Status.BadgeClass()">@reservation.Status.Label()</span>
+                            @if (isArriving)
+                            {
+                                <span class="sub is-gold">Arriving today</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@reservation.Id">View</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+            </div>
+            <h3>No reservations found</h3>
+            <p>Try a different search or date range, or create a new booking.</p>
+            <a class="btn btn-gold" asp-action="Create">New reservation</a>
+        </div>
+    }
+
+    @if (totalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center p-3" style="border-top:1px solid var(--line);">
+            <span class="text-muted-2" style="font-size:.76rem;">Page @(page) of @(totalPages)</span>
+            <div class="pagination-simple">
+                <a class="@(page <= 1 ? "disabled" : "")"
+                   asp-action="Index" asp-route-q="@query" asp-route-status="@status"
+                   asp-route-from="@(from?.ToString("yyyy-MM-dd"))" asp-route-to="@(to?.ToString("yyyy-MM-dd"))"
+                   asp-route-page="@(page - 1)">Prev</a>
+                <span class="current">@(page)</span>
+                <a class="@(page >= totalPages ? "disabled" : "")"
+                   asp-action="Index" asp-route-q="@query" asp-route-status="@status"
+                   asp-route-from="@(from?.ToString("yyyy-MM-dd"))" asp-route-to="@(to?.ToString("yyyy-MM-dd"))"
+                   asp-route-page="@(page + 1)">Next</a>
+            </div>
+        </div>
+    }
+</div>

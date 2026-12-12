@@ -1,0 +1,163 @@
+@model InvoiceViewModel
+@{
+    Layout = null;
+    var hotel = Model.Hotel;
+    var reservation = Model.Reservation;
+    var subtotal = reservation.RoomRate * reservation.Nights;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.InvoiceNumber · @hotel.Name</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="invoice-body">
+    <div class="invoice-actions no-print">
+        <a class="btn btn-outline-soft" asp-controller="Payments" asp-action="Index">Back to payments</a>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-soft" asp-controller="Reservations" asp-action="Details" asp-route-id="@reservation.Id">Open reservation</a>
+            <a class="btn btn-outline-soft" asp-controller="Payments" asp-action="Create" asp-route-reservationId="@reservation.Id">Record payment</a>
+            <button type="button" class="btn btn-gold" data-print>Print / Save PDF</button>
+        </div>
+    </div>
+
+    <div class="invoice-page">
+        <div class="invoice-top">
+            <div class="invoice-brand">
+                <span class="brand-mark"><img src="~/images/logo.svg" alt="" width="23" height="23" /></span>
+                <div>
+                    <div class="brand-name" style="color:var(--ink);">@hotel.Name</div>
+                    <div class="text-muted-2" style="font-size:.78rem;">@hotel.Address</div>
+                    <div class="text-muted-2" style="font-size:.78rem;">@hotel.Phone · @hotel.Email</div>
+                </div>
+            </div>
+            <div class="invoice-title">
+                <h1>Invoice</h1>
+                <span>@Model.InvoiceNumber</span><br />
+                <span>Issued @reservation.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+            </div>
+        </div>
+
+        <div class="invoice-meta">
+            <div>
+                <div class="k">Billed to</div>
+                <div class="v">@(reservation.Customer?.FullName ?? "Guest")</div>
+                <div class="text-muted-2" style="font-size:.78rem;">@(reservation.Customer?.Email ?? reservation.Customer?.Phone ?? "")</div>
+                @if (!string.IsNullOrWhiteSpace(reservation.Customer?.Address) || !string.IsNullOrWhiteSpace(reservation.Customer?.City))
+                {
+                    <div class="text-muted-2" style="font-size:.78rem;">
+                        @string.Join(", ", new[] { reservation.Customer?.Address, reservation.Customer?.City, reservation.Customer?.Country }.Where(x => !string.IsNullOrWhiteSpace(x)))
+                    </div>
+                }
+            </div>
+            <div>
+                <div class="k">Stay</div>
+                <div class="v">@reservation.CheckInDate.ToString("dd MMM yyyy") → @reservation.CheckOutDate.ToString("dd MMM yyyy")</div>
+                <div class="text-muted-2" style="font-size:.78rem;">Room @(reservation.Room?.RoomNumber ?? "—") · @(reservation.Room?.RoomType?.Name ?? "")</div>
+                <div class="text-muted-2" style="font-size:.78rem;">@reservation.Nights night(s) · @reservation.Adults adult(s)</div>
+            </div>
+            <div>
+                <div class="k">Reservation</div>
+                <div class="v mono">@reservation.Reference</div>
+                <div class="text-muted-2" style="font-size:.78rem;">@reservation.Status.Label()</div>
+                <div class="text-muted-2" style="font-size:.78rem;">Check-in @hotel.CheckInTime · out @hotel.CheckOutTime</div>
+            </div>
+        </div>
+
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="num">Nights</th>
+                    <th class="num">Rate</th>
+                    <th class="num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        Room @(reservation.Room?.RoomNumber ?? "—") — @(reservation.Room?.RoomType?.Name ?? "Accommodation")
+                        <div class="text-muted-2" style="font-size:.74rem;">@reservation.CheckInDate.ToString("dd MMM") – @reservation.CheckOutDate.ToString("dd MMM yyyy")</div>
+                    </td>
+                    <td class="num">@reservation.Nights</td>
+                    <td class="num">@reservation.RoomRate.ToMoney()</td>
+                    <td class="num">@subtotal.ToMoney()</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="invoice-totals">
+            <div class="row-line"><span>Subtotal</span><span>@subtotal.ToMoney()</span></div>
+            <div class="row-line"><span>Tax</span><span>@reservation.TaxAmount.ToMoney()</span></div>
+            <div class="row-line total"><span>Total</span><span>@reservation.TotalAmount.ToMoney()</span></div>
+            <div class="row-line"><span>Paid</span><span>@Model.Paid.ToMoney()</span></div>
+            <div class="row-line balance"><span>Balance due</span><span>@Model.Balance.ToMoney()</span></div>
+        </div>
+
+        @if (Model.Payments.Count > 0)
+        {
+            <div class="mt-4">
+                <div class="small-caps mb-2">Payment history</div>
+                <table class="invoice-table">
+                    <thead>
+                        <tr><th>Payment</th><th>Method</th><th>Date</th><th class="num">Amount</th><th>Status</th><th class="no-print"></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td class="mono">@payment.PaymentNumber</td>
+                                <td>@payment.Method.Label()</td>
+                                <td>@((payment.PaidAt ?? payment.CreatedAt).ToLocalTime().ToString("dd MMM yyyy"))</td>
+                                <td class="num">@payment.Amount.ToMoney()</td>
+                                <td><span class="pill @payment.Status.BadgeClass()">@payment.Status.Label()</span></td>
+                                <td class="no-print">
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        @if (payment.Status != PaymentStatus.Paid)
+                                        {
+                                            <form asp-controller="Payments" asp-action="MarkPaid" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@payment.Id" />
+                                                <button type="submit" class="btn btn-outline-soft btn-sm">Mark paid</button>
+                                            </form>
+                                        }
+                                        @if (payment.Status == PaymentStatus.Paid)
+                                        {
+                                            <form asp-controller="Payments" asp-action="Refund" method="post" data-confirm="Refund this payment?">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@payment.Id" />
+                                                <button type="submit" class="btn btn-ghost btn-sm text-red">Refund</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="invoice-note">
+            <div>
+                Thank you for staying with @hotel.Name.<br />
+                Please settle any balance at the front desk before departure.
+            </div>
+            <div style="text-align:right;">
+                @hotel.Website<br />
+                @hotel.Email
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

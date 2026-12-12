@@ -1,0 +1,26 @@
+## Build output
+bin/
+obj/
+
+## Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## User secrets and local configuration overrides
+appsettings.Local.json
+
+## Logs and diagnostics
+*.log
+logs/
+
+## OS files
+.DS_Store
+Thumbs.db
+
+## Publish output
+publish/
+*.publishsettings

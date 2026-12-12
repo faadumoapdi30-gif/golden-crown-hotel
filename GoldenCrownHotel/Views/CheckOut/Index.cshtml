@@ -1,0 +1,193 @@
+@model FrontDeskViewModel
+@{
+    ViewData["Title"] = "Check-out";
+    var query = ViewBag.Query as string;
+    var today = ViewBag.Today as DateOnly? ?? DateOnly.FromDateTime(DateTime.Today);
+    var dueOut = Model.InHouse.Where(r => r.CheckOutDate <= today).ToList();
+    var staying = Model.InHouse.Where(r => r.CheckOutDate > today).ToList();
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Front desk</span>
+        <h1>Check-out desk</h1>
+        <p>Close the folio, settle the balance and release the room to housekeeping.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="CheckIn" asp-action="Index">Check-in desk</a>
+        <a class="btn btn-outline-soft" asp-controller="Payments" asp-action="Index">Payments</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">In house</div>
+                <div class="stat-value">@Model.InHouse.Count</div>
+            </div>
+            <span class="stat-icon navy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-3.4 3.4-5.6 7-5.6s6.4 2.2 7 5.6"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Guests currently registered</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Due out today</div>
+                <div class="stat-value">@Model.DueOutToday</div>
+            </div>
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">@dueOut.Count ready to depart now</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Checked out today</div>
+                <div class="stat-value">@Model.CheckedOutToday</div>
+            </div>
+            <span class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Rooms handed to housekeeping</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Staying on</div>
+                <div class="stat-value">@staying.Count</div>
+            </div>
+            <span class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18.5v-11M20 18.5v-6a3 3 0 0 0-3-3H9.8a2 2 0 0 0-2 2v7"/><path d="M4 15.5h16"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Guests with later departures</div>
+    </div>
+</div>
+
+<div class="card-surface mb-3">
+    <div class="card-head">
+        <div>
+            <h2>Departures due</h2>
+            <p>Check out the guest to release the room</p>
+        </div>
+        <form method="get" asp-action="Index" class="d-flex gap-2">
+            <div class="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <input type="search" name="q" value="@query" class="form-control" placeholder="Guest, room or reference…" />
+            </div>
+        </form>
+    </div>
+
+    @if (dueOut.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h4"/><path d="M15 8l4 4-4 4M9 12h10"/></svg>
+            </div>
+            <h3>No departures due</h3>
+            <p>Guests departing today have already been checked out.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-out</th>
+                        <th class="num">Total</th>
+                        <th class="num">Balance</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var stay in dueOut)
+                    {
+                        <tr>
+                            <td>
+                                <div class="guest-cell">
+                                    <span class="avatar sm">@(stay.Customer?.Initials ?? "?")</span>
+                                    <div>
+                                        <strong>@(stay.Customer?.FullName ?? "Guest")</strong>
+                                        <span>@stay.Reference</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@(stay.Room?.RoomNumber ?? "—")<span class="sub">@(stay.Room?.RoomType?.Name ?? "")</span></td>
+                            <td class="nowrap">
+                                @stay.CheckOutDate.ToString("dd MMM")
+                                @if (stay.CheckOutDate < today)
+                                {
+                                    <span class="sub is-red">Overdue</span>
+                                }
+                            </td>
+                            <td class="num">@stay.TotalAmount.ToMoney()</td>
+                            <td class="num @(stay.Balance > 0 ? "is-red" : "text-green")">
+                                @(stay.Balance > 0 ? stay.Balance.ToMoney() : "Settled")
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-ghost btn-sm" asp-controller="Payments" asp-action="Create" asp-route-reservationId="@stay.Id">Pay</a>
+                                    <form asp-action="CheckOut" method="post"
+                                          data-confirm="@(stay.Balance > 0 ? $"Guest still owes {stay.Balance.ToMoney()}. Check out anyway?" : "Check out this guest and release the room to housekeeping?")">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@stay.Id" />
+                                        <button type="submit" class="btn btn-gold btn-sm">Check out</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card-surface">
+    <div class="card-head">
+        <div>
+            <h2>Staying on</h2>
+            <p>Guests with later departure dates</p>
+        </div>
+    </div>
+    @if (staying.Count == 0)
+    {
+        <div class="empty-state" style="padding:2rem 1rem;">
+            <p class="mb-0">No extended stays right now.</p>
+        </div>
+    }
+    else
+    {
+        <div class="list-stack">
+            @foreach (var stay in staying)
+            {
+                <div class="list-row">
+                    <span class="avatar">@(stay.Customer?.Initials ?? "?")</span>
+                    <div class="grow">
+                        <div class="t">@(stay.Customer?.FullName ?? "Guest") · Room @(stay.Room?.RoomNumber ?? "—")</div>
+                        <div class="s">@stay.Reference · departs @stay.CheckOutDate.ToString("dd MMM")</div>
+                    </div>
+                    <div class="end">
+                        @if (stay.Balance > 0)
+                        {
+                            <span class="amount is-red">@stay.Balance.ToMoney()</span>
+                        }
+                        else
+                        {
+                            <span class="pill pill-green">Settled</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

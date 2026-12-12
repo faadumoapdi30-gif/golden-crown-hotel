@@ -1,0 +1,135 @@
+@model List<Payment>
+@{
+    ViewData["Title"] = "Payments & billing";
+    var query = ViewBag.Query as string;
+    var method = ViewBag.Method as PaymentMethod?;
+    var status = ViewBag.Status as PaymentStatus?;
+    var from = ViewBag.From as DateOnly?;
+    var to = ViewBag.To as DateOnly?;
+    var methods = ViewBag.Methods as PaymentMethod[] ?? Enum.GetValues<PaymentMethod>();
+    var statuses = ViewBag.Statuses as PaymentStatus[] ?? Enum.GetValues<PaymentStatus>();
+    var page = ViewBag.Page as int? ?? 1;
+    var totalPages = ViewBag.TotalPages as int? ?? 1;
+    var total = ViewBag.Total as int? ?? Model.Count;
+    var collected = ViewBag.Collected as decimal? ?? 0m;
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Finance</span>
+        <h1>Payments &amp; billing</h1>
+        <p>@total payment(s) match your filters · @collected.ToMoney() collected in this view.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="Reports" asp-action="Index">Reports</a>
+        <a class="btn btn-gold" asp-action="Create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            Record payment
+        </a>
+    </div>
+</div>
+
+<div class="card-surface pad mb-3">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <div class="search-field flex-grow-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" name="q" value="@query" class="form-control" placeholder="Payment no, reference or guest…" />
+        </div>
+        <select name="method" class="form-select" style="min-width:140px;">
+            <option value="">All methods</option>
+            @foreach (var item in methods)
+            {
+                <option value="@item" selected="@(method == item)">@item.Label()</option>
+            }
+        </select>
+        <select name="status" class="form-select" style="min-width:130px;">
+            <option value="">All statuses</option>
+            @foreach (var item in statuses)
+            {
+                <option value="@item" selected="@(status == item)">@item.Label()</option>
+            }
+        </select>
+        <input type="date" name="from" value="@(from?.ToString("yyyy-MM-dd"))" class="form-control" title="From" />
+        <input type="date" name="to" value="@(to?.ToString("yyyy-MM-dd"))" class="form-control" title="To" />
+        <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(query) || method.HasValue || status.HasValue || from.HasValue || to.HasValue)
+        {
+            <a class="btn btn-ghost btn-sm" asp-action="Index">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="card-surface">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Payment</th>
+                    <th>Guest / reservation</th>
+                    <th>Method</th>
+                    <th>Date</th>
+                    <th class="num">Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in Model)
+                {
+                    <tr>
+                        <td class="primary">@payment.PaymentNumber<span class="sub">@(payment.TransactionReference ?? "")</span></td>
+                        <td>
+                            @(payment.Reservation?.Customer?.FullName ?? "—")
+                            <span class="sub">
+                                <a asp-controller="Reservations" asp-action="Details" asp-route-id="@payment.ReservationId">@(payment.Reservation?.Reference ?? "")</a>
+                                @if (payment.Reservation?.Room is not null)
+                                {
+                                    <text> · Room @payment.Reservation.Room.RoomNumber</text>
+                                }
+                            </span>
+                        </td>
+                        <td>@payment.Method.Label()</td>
+                        <td class="nowrap">@((payment.PaidAt ?? payment.CreatedAt).ToLocalTime().ToString("dd MMM yyyy"))<span class="sub">@(payment.ReceivedBy ?? "")</span></td>
+                        <td class="num">@payment.Amount.ToMoney()</td>
+                        <td><span class="pill @payment.Status.BadgeClass()">@payment.Status.Label()</span></td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Invoice" asp-route-id="@payment.ReservationId">Invoice</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+            </div>
+            <h3>No payments found</h3>
+            <p>Adjust the filters or record the first payment.</p>
+            <a class="btn btn-gold" asp-action="Create">Record payment</a>
+        </div>
+    }
+
+    @if (totalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center p-3" style="border-top:1px solid var(--line);">
+            <span class="text-muted-2" style="font-size:.76rem;">Page @(page) of @(totalPages)</span>
+            <div class="pagination-simple">
+                <a class="@(page <= 1 ? "disabled" : "")"
+                   asp-action="Index" asp-route-q="@query" asp-route-method="@method" asp-route-status="@status"
+                   asp-route-from="@(from?.ToString("yyyy-MM-dd"))" asp-route-to="@(to?.ToString("yyyy-MM-dd"))"
+                   asp-route-page="@(page - 1)">Prev</a>
+                <span class="current">@(page)</span>
+                <a class="@(page >= totalPages ? "disabled" : "")"
+                   asp-action="Index" asp-route-q="@query" asp-route-method="@method" asp-route-status="@status"
+                   asp-route-from="@(from?.ToString("yyyy-MM-dd"))" asp-route-to="@(to?.ToString("yyyy-MM-dd"))"
+                   asp-route-page="@(page + 1)">Next</a>
+            </div>
+        </div>
+    }
+</div>

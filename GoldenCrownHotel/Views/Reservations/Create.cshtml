@@ -1,0 +1,37 @@
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = "New reservation";
+    var currency = ViewData["Currency"] as string ?? "$";
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Front desk</span>
+        <h1>New reservation</h1>
+        <p>Check live availability, capture guest details and hold the room.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-action="Index">Back to reservations</a>
+    </div>
+</div>
+
+<form id="reservationForm"
+      asp-action="Create"
+      method="post"
+      data-tax-rate="@Model.TaxRate.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+      data-currency="@currency"
+      data-exclude-id="@(Model.Id > 0 ? Model.Id.ToString() : "")"
+      data-initial-room="@(Model.RoomId > 0 ? Model.RoomId.ToString() : "")"
+      novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <partial name="_FormFields" model="Model" />
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-gold">Create reservation</button>
+        <a class="btn btn-outline-soft" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

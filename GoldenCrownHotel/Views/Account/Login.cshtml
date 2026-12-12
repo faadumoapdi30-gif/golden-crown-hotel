@@ -1,0 +1,61 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="auth-card">
+    <span class="eyebrow">Staff access</span>
+    <h2>Welcome back</h2>
+    <p class="lead">Sign in to the @(((ViewData["Hotel"] as HotelSettings) ?? HotelSettings.Default).Name) front office.</p>
+
+    <form asp-action="Login" method="post" novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email address</label>
+            <input asp-for="Email" class="form-control" autocomplete="username" placeholder="you@goldencrown.com" autofocus />
+            <span asp-validation-for="Email" class="field-validation-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Password</label>
+            <div class="position-relative">
+                <input asp-for="Password" id="password" class="form-control pe-5" autocomplete="current-password" placeholder="Enter your password" />
+                <button type="button" class="btn btn-ghost btn-icon position-absolute top-50 end-0 translate-middle-y me-1"
+                        data-toggle-password="#password" aria-label="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="17" height="17"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+            <span asp-validation-for="Password" class="field-validation-error"></span>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small text-muted-2"></label>
+            </div>
+            <a class="small" asp-controller="Home" asp-action="Index">Back to website</a>
+        </div>
+
+        <button type="submit" class="btn btn-gold">
+            Sign in
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+    </form>
+
+    <div class="demo-box">
+        <strong>Demo accounts</strong>
+        Administrator — <code>admin@goldencrown.com</code> / <code>Admin@@12345</code><br />
+        Reception — <code>reception@goldencrown.com</code> / <code>Staff@@12345</code>
+    </div>
+
+    <p class="text-center text-muted-2 mt-4 mb-0" style="font-size:.72rem;">
+        Protected by ASP.NET Core Identity · Golden Crown Hotel
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

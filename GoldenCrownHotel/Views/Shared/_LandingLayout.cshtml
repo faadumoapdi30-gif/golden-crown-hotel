@@ -1,0 +1,99 @@
+@{
+    var hotel = ViewData["Hotel"] as HotelSettings ?? HotelSettings.Default;
+    var pageTitle = ViewData["Title"] as string ?? hotel.Name;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle · @hotel.Name</title>
+    <meta name="description" content="@hotel.Tagline — book your stay at @hotel.Name." />
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="landing-body">
+    <header class="landing-nav">
+        <div class="container d-flex align-items-center gap-4">
+            <a asp-controller="Home" asp-action="Index" class="d-flex align-items-center gap-2 text-decoration-none">
+                <span class="brand-mark"><img src="~/images/logo.svg" alt="" width="23" height="23" /></span>
+                <span>
+                    <span class="brand-name d-block">@hotel.Name</span>
+                    <span class="brand-sub">Est. 1998</span>
+                </span>
+            </a>
+
+            <nav class="d-none d-lg-flex align-items-center gap-1 ms-4">
+                <a class="nav-link" href="/#rooms">Rooms &amp; suites</a>
+                <a class="nav-link" href="/#amenities">Experience</a>
+                <a class="nav-link" href="/#contact">Contact</a>
+            </nav>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                @if (signedIn)
+                {
+                    <a class="btn btn-gold btn-sm" asp-controller="Dashboard" asp-action="Index">
+                        Open dashboard
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-soft btn-sm d-none d-sm-inline-flex" asp-controller="Account" asp-action="Login">Staff sign in</a>
+                    <a class="btn btn-gold btn-sm" asp-controller="Account" asp-action="Login">Book your stay</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    @RenderBody()
+
+    <footer class="landing-footer" id="contact">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="brand-mark"><img src="~/images/logo.svg" alt="" width="23" height="23" /></span>
+                        <span>
+                            <span class="brand-name d-block">@hotel.Name</span>
+                            <span class="brand-sub">Hospitality with heart</span>
+                        </span>
+                    </div>
+                    <p class="small mb-3" style="max-width:32ch;">@hotel.Tagline. A calm, considered stay in the centre of everything.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h4>Hotel</h4>
+                    <a href="/#rooms">Rooms &amp; suites</a>
+                    <a href="/#amenities">Amenities</a>
+                    <a asp-controller="Account" asp-action="Login">Staff portal</a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h4>Contact</h4>
+                    <a href="tel:@hotel.Phone">@hotel.Phone</a>
+                    <a href="mailto:@hotel.Email">@hotel.Email</a>
+                    <span class="d-block small">@hotel.Address</span>
+                </div>
+                <div class="col-lg-3">
+                    <h4>Concierge</h4>
+                    <p class="small mb-0">Our front desk is available 24 hours a day for arrivals, transfers and special requests.</p>
+                </div>
+            </div>
+
+            <div class="bottom">
+                <span>&copy; @DateTime.Now.Year @hotel.Name. All rights reserved.</span>
+                <span>Check-in @hotel.CheckInTime · Check-out @hotel.CheckOutTime</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

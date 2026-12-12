@@ -1,0 +1,187 @@
+@model FrontDeskViewModel
+@{
+    ViewData["Title"] = "Check-in";
+    var query = ViewBag.Query as string;
+    var stats = ((int Available, int Cleaning))ViewBag.Stats;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Front desk</span>
+        <h1>Check-in desk</h1>
+        <p>Welcome arriving guests, verify their stay and release the room key.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-controller="Reservations" asp-action="Create">New reservation</a>
+        <a class="btn btn-outline-soft" asp-controller="CheckOut" asp-action="Index">Check-out desk</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Expected today</div>
+                <div class="stat-value">@Model.ExpectedToday</div>
+            </div>
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4"/><path d="M10 8l4 4-4 4M14 12H4"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Arrivals waiting for a key</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Checked in today</div>
+                <div class="stat-value">@Model.CheckedInToday</div>
+            </div>
+            <span class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Guests already in their rooms</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Available rooms</div>
+                <div class="stat-value">@stats.Available</div>
+            </div>
+            <span class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18.5v-11M21 18.5v-6a3 3 0 0 0-3-3H9.5a2 2 0 0 0-2 2v7"/><path d="M3 15.5h18"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">@stats.Cleaning room(s) being cleaned</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">In house</div>
+                <div class="stat-value">@Model.InHouse.Count</div>
+            </div>
+            <span class="stat-icon navy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-3.4 3.4-5.6 7-5.6s6.4 2.2 7 5.6"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Registered guests staying tonight</div>
+    </div>
+</div>
+
+<div class="card-surface mb-3">
+    <div class="card-head">
+        <div>
+            <h2>Arrivals</h2>
+            <p>Confirmed and pending bookings due to arrive</p>
+        </div>
+        <form method="get" asp-action="Index" class="d-flex gap-2">
+            <div class="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <input type="search" name="q" value="@query" class="form-control" placeholder="Guest or reference…" />
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Arrivals.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4"/><path d="M10 8l4 4-4 4M14 12H4"/></svg>
+            </div>
+            <h3>No arrivals waiting</h3>
+            <p>Every expected guest has been checked in for now.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Arrival</th>
+                        <th>Stay</th>
+                        <th class="num">Balance</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var arrival in Model.Arrivals)
+                    {
+                        var late = arrival.CheckInDate < today;
+                        <tr>
+                            <td>
+                                <div class="guest-cell">
+                                    <span class="avatar sm">@(arrival.Customer?.Initials ?? "?")</span>
+                                    <div>
+                                        <strong>@(arrival.Customer?.FullName ?? "Guest")</strong>
+                                        <span>@arrival.Reference · @(arrival.Customer?.Phone ?? "")</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@(arrival.Room?.RoomNumber ?? "—")<span class="sub">@(arrival.Room?.RoomType?.Name ?? "")</span></td>
+                            <td class="nowrap">
+                                @arrival.CheckInDate.ToString("dd MMM")
+                                @if (late)
+                                {
+                                    <span class="sub is-red">Late arrival</span>
+                                }
+                            </td>
+                            <td class="nowrap">@arrival.Nights night(s)</td>
+                            <td class="num @(arrival.Balance > 0 ? "is-red" : "text-green")">
+                                @(arrival.Balance > 0 ? arrival.Balance.ToMoney() : "Settled")
+                            </td>
+                            <td><span class="pill @arrival.Status.BadgeClass()">@arrival.Status.Label()</span></td>
+                            <td>
+                                <div class="actions">
+                                    <form asp-action="CheckIn" method="post" data-confirm="Check in @(arrival.Customer?.FullName ?? "this guest") to room @(arrival.Room?.RoomNumber)?">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@arrival.Id" />
+                                        <button type="submit" class="btn btn-gold btn-sm">Check in</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card-surface">
+    <div class="card-head">
+        <div>
+            <h2>In house</h2>
+            <p>Guests currently staying with us</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" asp-controller="Reservations" asp-action="Index">All reservations</a>
+    </div>
+    @if (Model.InHouse.Count == 0)
+    {
+        <div class="empty-state" style="padding:2rem 1rem;">
+            <p class="mb-0">No guests are currently checked in.</p>
+        </div>
+    }
+    else
+    {
+        <div class="list-stack">
+            @foreach (var stay in Model.InHouse)
+            {
+                <div class="list-row">
+                    <span class="avatar">@(stay.Customer?.Initials ?? "?")</span>
+                    <div class="grow">
+                        <div class="t">@(stay.Customer?.FullName ?? "Guest") · Room @(stay.Room?.RoomNumber ?? "—")</div>
+                        <div class="s">@stay.Reference · until @stay.CheckOutDate.ToString("dd MMM") · @stay.Adults adult(s)</div>
+                    </div>
+                    <div class="end">
+                        <span class="pill @stay.Status.BadgeClass()">@stay.Status.Label()</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

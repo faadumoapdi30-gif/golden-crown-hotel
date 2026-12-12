@@ -1,0 +1,252 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var maxDaily = Model.DailyRevenue.Count == 0 ? 0m : Model.DailyRevenue.Max(p => p.Value);
+    var methodTotal = Model.PaymentsByMethod.Sum(p => p.Total);
+}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Analytics</span>
+        <h1>Reports</h1>
+        <p>Performance from @Model.From.ToString("dd MMM yyyy") to @Model.To.ToString("dd MMM yyyy").</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-soft" asp-action="Export" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v12M8 12l4 4 4-4M5 20h14"/></svg>
+            Export CSV
+        </a>
+        <button type="button" class="btn btn-navy" data-print>Print</button>
+    </div>
+</div>
+
+<div class="card-surface pad mb-3 no-print">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <span class="small-caps me-1">Date range</span>
+        <input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control" />
+        <span class="text-muted-2">to</span>
+        <input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control" />
+        <button type="submit" class="btn btn-navy btn-sm">Apply</button>
+        <a class="btn btn-ghost btn-sm" asp-action="Index">This month</a>
+    </form>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Revenue collected</div>
+                <div class="stat-value">@Model.Revenue.ToMoney(0)</div>
+            </div>
+            <span class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">@Model.Bookings booking(s) in period</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">Occupancy</div>
+                <div class="stat-value">@Model.Occupancy%</div>
+            </div>
+            <span class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">@Model.RoomNights of @Model.AvailableRoomNights room-nights</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">ADR</div>
+                <div class="stat-value">@Model.Adr.ToMoney(0)</div>
+            </div>
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7.5 12 3.5l8 4-8 4-8-4Z"/><path d="m4 12.5 8 4 8-4"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Average daily rate</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <div class="stat-label">RevPAR</div>
+                <div class="stat-value">@Model.RevPar.ToMoney(0)</div>
+            </div>
+            <span class="stat-icon navy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16"/><rect x="8" y="12" width="3" height="5" rx=".6"/><rect x="13" y="8" width="3" height="9" rx=".6"/></svg>
+            </span>
+        </div>
+        <div class="stat-foot">Revenue per available room</div>
+    </div>
+</div>
+
+<div class="grid-dash mb-3">
+    <div class="card-surface">
+        <div class="card-head">
+            <div>
+                <h2>Revenue over time</h2>
+                <p>@(Model.DailyRevenue.Count <= 45 ? "Daily collections" : "Monthly collections")</p>
+            </div>
+        </div>
+        <div class="card-body-soft">
+            @if (maxDaily <= 0)
+            {
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <p class="mb-0">No payments were collected in this period.</p>
+                </div>
+            }
+            else
+            {
+                <div class="bar-chart">
+                    @foreach (var point in Model.DailyRevenue)
+                    {
+                        var height = maxDaily <= 0 ? 2 : (double)point.Value / (double)maxDaily * 100.0;
+                        <div class="bar-col">
+                            <div class="bar" style="height:@height.ToString("0.#")%" data-value="@point.Value.ToMoney(0)"></div>
+                            <span class="bar-label">@point.Label</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-surface">
+        <div class="card-head">
+            <h2>Payment methods</h2>
+            <span class="badge-soft">@Model.PaymentsByMethod.Count type(s)</span>
+        </div>
+        <div class="card-body-soft">
+            @if (Model.PaymentsByMethod.Count == 0)
+            {
+                <div class="empty-state" style="padding:1.5rem 1rem;">
+                    <p class="mb-0">No payments to break down.</p>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var method in Model.PaymentsByMethod)
+                    {
+                        var percent = methodTotal <= 0 ? 0 : (int)Math.Round(method.Total * 100m / methodTotal);
+                        <div>
+                            <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                <span style="font-size:.82rem;font-weight:600;">@method.Method</span>
+                                <span class="text-muted-2" style="font-size:.76rem;">@method.Count txn · @method.Total.ToMoney(0)</span>
+                            </div>
+                            <div class="progress-thin"><span style="width:@percent%"></span></div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="grid-dash mb-3">
+    <div class="card-surface">
+        <div class="card-head">
+            <div>
+                <h2>Revenue by room type</h2>
+                <p>Room-nights and income over the selected range</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr><th>Room type</th><th class="num">Bookings</th><th class="num">Room nights</th><th class="num">Revenue</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.RevenueByRoomType)
+                    {
+                        <tr>
+                            <td class="primary">@row.RoomType</td>
+                            <td class="num">@row.Bookings</td>
+                            <td class="num">@row.RoomNights</td>
+                            <td class="num">@row.Revenue.ToMoney()</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-surface">
+        <div class="card-head">
+            <h2>Top guests</h2>
+        </div>
+        <div class="card-body-soft">
+            @if (Model.TopCustomers.Count == 0)
+            {
+                <div class="empty-state" style="padding:1.5rem 1rem;">
+                    <p class="mb-0">No guest spend in this period.</p>
+                </div>
+            }
+            else
+            {
+                <div class="list-stack">
+                    @foreach (var guest in Model.TopCustomers)
+                    {
+                        <div class="list-row" style="padding-left:0;padding-right:0;">
+                            <span class="avatar sm">@(guest.Name.Length > 0 ? guest.Name[..1].ToUpperInvariant() : "?")</span>
+                            <div class="grow">
+                                <div class="t">@guest.Name</div>
+                                <div class="s">@guest.Stays stay(s) · @(guest.Email ?? "No email")</div>
+                            </div>
+                            <div class="end"><span class="amount">@guest.Total.ToMoney(0)</span></div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="grid-2 mb-3">
+    <div class="card-surface">
+        <div class="card-head"><h2>Period summary</h2></div>
+        <div class="card-body-soft">
+            <div class="detail-list">
+                <div class="detail-item"><span class="k">Total bookings</span><span class="v">@Model.Bookings</span></div>
+                <div class="detail-item"><span class="k">Cancelled bookings</span><span class="v">@Model.CancelledBookings</span></div>
+                <div class="detail-item"><span class="k">Average stay</span><span class="v">@Model.AverageStay night(s)</span></div>
+                <div class="detail-item"><span class="k">Room nights sold</span><span class="v">@Model.RoomNights</span></div>
+                <div class="detail-item"><span class="k">Revenue collected</span><span class="v">@Model.Revenue.ToMoney()</span></div>
+                <div class="detail-item"><span class="k">Outstanding balance</span><span class="v is-gold">@Model.Outstanding.ToMoney()</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-surface">
+        <div class="card-head"><h2>Recent bookings</h2></div>
+        <div class="card-body-soft">
+            @if (Model.RecentBookings.Count == 0)
+            {
+                <div class="empty-state" style="padding:1.5rem 1rem;">
+                    <p class="mb-0">No bookings created in this period.</p>
+                </div>
+            }
+            else
+            {
+                <div class="list-stack">
+                    @foreach (var booking in Model.RecentBookings)
+                    {
+                        <div class="list-row" style="padding-left:0;padding-right:0;">
+                            <span class="avatar sm">@(booking.Customer?.Initials ?? "?")</span>
+                            <div class="grow">
+                                <div class="t">@(booking.Customer?.FullName ?? "Guest")</div>
+                                <div class="s">@booking.Reference · @booking.CheckInDate.ToString("dd MMM") – @booking.CheckOutDate.ToString("dd MMM")</div>
+                            </div>
+                            <div class="end">
+                                <span class="pill @booking.Status.BadgeClass()">@booking.Status.Label()</span>
+                                <div class="s mt-1">@booking.TotalAmount.ToMoney(0)</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
