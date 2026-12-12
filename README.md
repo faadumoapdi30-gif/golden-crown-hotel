@@ -2,6 +2,10 @@
 
 A complete hotel management system built with **ASP.NET Core 10 MVC**, **Entity Framework Core**, **ASP.NET Core Identity**, **Bootstrap 5** and **PostgreSQL (Supabase)**. It is ready to run locally or deploy to **Render** with Docker.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/faadumoapdi30-gif/golden-crown-hotel)
+
+Source: <https://github.com/faadumoapdi30-gif/golden-crown-hotel>
+
 ![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-3ECF8E)
@@ -131,7 +135,13 @@ If your network requires IPv4, use the **Session pooler** host (`...pooler.supab
 
 The repository includes a `Dockerfile` and a `render.yaml` blueprint.
 
-### Option A — Blueprint
+**One-click:** <https://render.com/deploy?repo=https://github.com/faadumoapdi30-gif/golden-crown-hotel>
+
+Render will ask for `SUPABASE_CONNECTION_STRING`, `Seed__AdminPassword` and
+`Seed__StaffPassword` while creating the service. Paste the Supabase Session
+pooler URI and choose strong passwords.
+
+### Option A - Blueprint
 
 1. Push this project to GitHub.
 2. In Render, choose **New → Blueprint** and select the repository.
