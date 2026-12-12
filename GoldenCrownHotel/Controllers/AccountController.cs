@@ -92,11 +92,11 @@ public class AccountController : Controller
     }
 
     [AllowAnonymous]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [HttpGet]
     public async Task<IActionResult> DemoLogin(string email)
     {
         // Passwordless shortcut for local development only.
+        // GET keeps the one-click buttons working even from the browser's back/forward cache.
         if (!_environment.IsDevelopment() || !DemoEmails.Contains(email, StringComparer.OrdinalIgnoreCase))
         {
             return NotFound();

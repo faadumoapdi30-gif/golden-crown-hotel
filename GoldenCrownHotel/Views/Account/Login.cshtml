@@ -15,20 +15,20 @@
         <div class="demo-box mb-3">
             <strong>One-click sign in</strong>
             <p class="text-muted-2 small mb-3">No email or password needed.</p>
-            <form asp-controller="Account" asp-action="DemoLogin" method="post" class="d-grid gap-2">
-                <button type="submit" name="email" value="admin@goldencrown.com" class="btn btn-gold w-100">
+            <div class="d-grid gap-2">
+                <a class="btn btn-gold w-100" asp-controller="Account" asp-action="DemoLogin" asp-route-email="admin@goldencrown.com">
                     Continue as Administrator
-                </button>
-                <button type="submit" name="email" value="manager@goldencrown.com" class="btn btn-ghost w-100">
+                </a>
+                <a class="btn btn-ghost w-100" asp-controller="Account" asp-action="DemoLogin" asp-route-email="manager@goldencrown.com">
                     Continue as Manager
-                </button>
-                <button type="submit" name="email" value="reception@goldencrown.com" class="btn btn-ghost w-100">
+                </a>
+                <a class="btn btn-ghost w-100" asp-controller="Account" asp-action="DemoLogin" asp-route-email="reception@goldencrown.com">
                     Continue as Reception
-                </button>
-                <button type="submit" name="email" value="housekeeping@goldencrown.com" class="btn btn-ghost w-100">
+                </a>
+                <a class="btn btn-ghost w-100" asp-controller="Account" asp-action="DemoLogin" asp-route-email="housekeeping@goldencrown.com">
                     Continue as Housekeeping
-                </button>
-            </form>
+                </a>
+            </div>
         </div>
         <div class="text-center mb-2">
             <a class="small" asp-controller="Home" asp-action="Index">Back to website</a>

@@ -37,8 +37,9 @@ else
         @foreach (var type in Model)
         {
             var activeRooms = type.Rooms.Count(r => r.IsActive);
+            var image = string.IsNullOrWhiteSpace(type.ImageUrl) ? "/images/rooms/default.jpg" : type.ImageUrl;
             <article class="card-surface" style="overflow:hidden;display:flex;flex-direction:column;">
-                <div style="height:150px;background:linear-gradient(140deg,#243654,#101a2b), url('@type.ImageUrl');background-size:cover;background-position:center;position:relative;">
+                <div style="height:160px;background-image:linear-gradient(180deg,rgba(16,26,43,.05) 0%,rgba(16,26,43,.22) 55%,rgba(16,26,43,.78) 100%),url('@image');background-size:cover;background-position:center;position:relative;">
                     <span class="showcase-price" style="position:absolute;right:.7rem;bottom:.7rem;background:rgba(255,255,255,.95);color:var(--ink);border-radius:8px;padding:.25rem .55rem;font-size:.78rem;font-weight:700;">
                         @type.BasePrice.ToMoney(0) <span style="font-weight:500;font-size:.62rem;color:var(--muted);">/ night</span>
                     </span>

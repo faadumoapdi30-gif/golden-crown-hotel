@@ -115,7 +115,7 @@
             @foreach (var room in Model)
             {
                 <article class="showcase-card">
-                    <div class="showcase-img" style="background-image:linear-gradient(140deg,#243654,#101a2b), url('@room.ImageUrl');">
+                    <div class="showcase-img" style="background-image:linear-gradient(180deg,rgba(16,26,43,.05) 0%,rgba(16,26,43,.25) 55%,rgba(16,26,43,.75) 100%),url('@(string.IsNullOrWhiteSpace(room.ImageUrl) ? "/images/rooms/default.jpg" : room.ImageUrl)');">
                         <span class="showcase-price">@room.BasePrice.ToMoney(0) <span>/ night</span></span>
                     </div>
                     <div class="showcase-body">

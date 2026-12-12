@@ -127,7 +127,7 @@ public static class DbInitializer
             Description = "A warm, light-filled room with a plush king bed, marble bathroom and skyline views.",
             BasePrice = 180m, Capacity = 2, BedType = "King bed", SizeSqm = 32,
             Amenities = "Wi-Fi, Smart TV, Minibar, Nespresso, Rain shower, City view",
-            ImageUrl = "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+            ImageUrl = "/images/rooms/deluxe.jpg"
         };
         var suite = new RoomType
         {
@@ -135,7 +135,7 @@ public static class DbInitializer
             Description = "A separate living room, king bedroom and executive lounge access for longer stays.",
             BasePrice = 320m, Capacity = 3, BedType = "King + sofa bed", SizeSqm = 55,
             Amenities = "Wi-Fi, Lounge access, Bathtub, Workspace, Minibar, Airport transfer",
-            ImageUrl = "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+            ImageUrl = "/images/rooms/executive.jpg"
         };
         var twin = new RoomType
         {
@@ -143,7 +143,7 @@ public static class DbInitializer
             Description = "Comfortable twin room, ideal for colleagues or friends travelling together.",
             BasePrice = 120m, Capacity = 2, BedType = "Two twin beds", SizeSqm = 26,
             Amenities = "Wi-Fi, Smart TV, Tea station, Work desk, Rain shower",
-            ImageUrl = "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1200&q=80"
+            ImageUrl = "/images/rooms/twin.jpg"
         };
         var presidential = new RoomType
         {
@@ -151,7 +151,7 @@ public static class DbInitializer
             Description = "Our signature suite with panoramic terrace, dining room and private butler service.",
             BasePrice = 650m, Capacity = 4, BedType = "King + 2 sofa beds", SizeSqm = 90,
             Amenities = "Butler, Terrace, Dining room, Wi-Fi, Jacuzzi, Private check-in",
-            ImageUrl = "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80"
+            ImageUrl = "/images/rooms/presidential.jpg"
         };
         var family = new RoomType
         {
@@ -159,7 +159,7 @@ public static class DbInitializer
             Description = "Two connected bedrooms with space for the whole family and a generous lounge.",
             BasePrice = 240m, Capacity = 4, BedType = "King + 2 twin beds", SizeSqm = 42,
             Amenities = "Wi-Fi, Two TVs, Kids welcome pack, Bathtub, Lounge",
-            ImageUrl = "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80"
+            ImageUrl = "/images/rooms/family.jpg"
         };
 
         db.RoomTypes.AddRange(deluxe, suite, twin, presidential, family);
