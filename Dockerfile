@@ -15,6 +15,8 @@ WORKDIR /app
 
 ENV ASPNETCORE_ENVIRONMENT=Production \
     DOTNET_RUNNING_IN_CONTAINER=true \
+    DOTNET_EnableWriteXorExecute=0 \
+    DOTNET_TieredPGO=0 \
     PORT=8080
 
 COPY --from=build /app/publish .

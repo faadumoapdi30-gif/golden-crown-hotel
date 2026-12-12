@@ -12,6 +12,8 @@ services:
         value: Production
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
+      - key: DOTNET_EnableWriteXorExecute
+        value: "0"
       # Supabase connection string. Use the Session pooler URI in the form:
       # postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
       - key: SUPABASE_CONNECTION_STRING
