@@ -1,5 +1,6 @@
 using GoldenCrownHotel.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,17 +8,28 @@ namespace GoldenCrownHotel.Controllers;
 
 public class AccountController : Controller
 {
+    private static readonly string[] DemoEmails =
+    {
+        "admin@goldencrown.com",
+        "manager@goldencrown.com",
+        "reception@goldencrown.com",
+        "housekeeping@goldencrown.com"
+    };
+
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _environment;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
+        IWebHostEnvironment environment,
         ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _environment = environment;
         _logger = logger;
     }
 
@@ -77,6 +89,31 @@ public class AccountController : Controller
         }
 
         return View(model);
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DemoLogin(string email)
+    {
+        // Passwordless shortcut for local development only.
+        if (!_environment.IsDevelopment() || !DemoEmails.Contains(email, StringComparer.OrdinalIgnoreCase))
+        {
+            return NotFound();
+        }
+
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user is null || !user.IsActive)
+        {
+            return NotFound();
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        user.LastLoginAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+        _logger.LogInformation("{Email} signed in via demo shortcut.", user.Email);
+
+        return RedirectToAction("Index", "Dashboard");
     }
 
     [Authorize]

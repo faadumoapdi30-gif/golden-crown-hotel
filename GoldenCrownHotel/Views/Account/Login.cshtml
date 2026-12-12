@@ -1,4 +1,5 @@
 @model LoginViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Sign in";
@@ -45,11 +46,25 @@
         </button>
     </form>
 
-    <div class="demo-box">
-        <strong>Demo accounts</strong>
-        Administrator — <code>admin@goldencrown.com</code><br />
-        Reception — <code>reception@goldencrown.com</code>
-    </div>
+    @if (Env.IsDevelopment())
+    {
+        <div class="demo-box">
+            <strong>Demo accounts</strong>
+            <p class="text-muted-2 small mb-2">One-click sign in — no password needed.</p>
+            <div class="d-grid gap-2">
+                <form asp-controller="Account" asp-action="DemoLogin" method="post">
+                    <button type="submit" name="email" value="admin@goldencrown.com" class="btn btn-gold btn-sm w-100">
+                        Sign in as Administrator
+                    </button>
+                </form>
+                <form asp-controller="Account" asp-action="DemoLogin" method="post">
+                    <button type="submit" name="email" value="reception@goldencrown.com" class="btn btn-ghost btn-sm w-100">
+                        Sign in as Reception
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
 
     <p class="text-center text-muted-2 mt-4 mb-0" style="font-size:.72rem;">
         Protected by ASP.NET Core Identity · Golden Crown Hotel
