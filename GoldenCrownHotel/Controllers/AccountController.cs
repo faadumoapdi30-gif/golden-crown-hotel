@@ -18,18 +18,18 @@ public class AccountController : Controller
 
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IWebHostEnvironment _environment;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment,
+        IConfiguration configuration,
         ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
         _userManager = userManager;
-        _environment = environment;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -95,9 +95,11 @@ public class AccountController : Controller
     [HttpGet]
     public async Task<IActionResult> DemoLogin(string email)
     {
-        // Passwordless shortcut for local development only.
+        // Passwordless shortcut. Enabled by default for the demo hotel, and can be
+        // switched off with Demo:Passwordless=false (env var Demo__Passwordless).
         // GET keeps the one-click buttons working even from the browser's back/forward cache.
-        if (!_environment.IsDevelopment() || !DemoEmails.Contains(email, StringComparer.OrdinalIgnoreCase))
+        var passwordless = _configuration.GetValue<bool?>("Demo:Passwordless") ?? true;
+        if (!passwordless || !DemoEmails.Contains(email, StringComparer.OrdinalIgnoreCase))
         {
             return NotFound();
         }
