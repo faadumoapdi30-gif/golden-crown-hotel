@@ -1,6 +1,7 @@
 using GoldenCrownHotel.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace GoldenCrownHotel.Data;
 
@@ -21,6 +22,40 @@ public class HotelDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        // PostgreSQL maps DateTime to "timestamp with time zone" by default, but the
+        // hotel domain works with local, unspecified timestamps (booking times, notes,
+        // audit stamps). Store them as "timestamp without time zone" and normalise the
+        // DateTime.Kind to Unspecified so Npgsql accepts values coming from Identity,
+        // seed data or any caller that used DateTime.UtcNow / DateTime.Today.
+        var unspecifiedConverter = new ValueConverter<DateTime, DateTime>(
+            value => DateTime.SpecifyKind(value, DateTimeKind.Unspecified),
+            value => DateTime.SpecifyKind(value, DateTimeKind.Unspecified));
+
+        var nullableUnspecifiedConverter = new ValueConverter<DateTime?, DateTime?>(
+            value => value.HasValue
+                ? DateTime.SpecifyKind(value.Value, DateTimeKind.Unspecified)
+                : value,
+            value => value.HasValue
+                ? DateTime.SpecifyKind(value.Value, DateTimeKind.Unspecified)
+                : value);
+
+        foreach (var entityType in builder.Model.GetEntityTypes())
+        {
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(DateTime))
+                {
+                    property.SetColumnType("timestamp without time zone");
+                    property.SetValueConverter(unspecifiedConverter);
+                }
+                else if (property.ClrType == typeof(DateTime?))
+                {
+                    property.SetColumnType("timestamp without time zone");
+                    property.SetValueConverter(nullableUnspecifiedConverter);
+                }
+            }
+        }
 
         builder.Entity<Room>(entity =>
         {
